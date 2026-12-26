@@ -13,9 +13,9 @@ build/
 out/
 *.tsbuildinfo
 
-# Local uploaded media
-uploads/
-server/uploads/
+# Local uploaded media (root-anchored so src/modules/uploads is tracked)
+/uploads/
+/server/uploads/
 
 # Logs
 *.log
