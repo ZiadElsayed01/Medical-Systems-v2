@@ -57,9 +57,16 @@ export function useContactForm(): UseContactFormReturn {
 
     try {
       const templateParams = {
+        name: data.name,
+        email: data.email,
+        title: data.subject,
+        time: new Date().toLocaleString("en-US", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }),
         from_name: data.name,
         from_email: data.email,
-        phone: data.phone,
+        phone: data.phone || "N/A",
         subject: data.subject,
         message: data.message,
         to_email: process.env.NEXT_PUBLIC_EMAILJS!,
