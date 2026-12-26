@@ -21,6 +21,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().default("*"),
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
   UPLOAD_TIMEOUT_MS: z.coerce.number().int().positive().default(45000),
+  DNS_SERVERS: z.string().optional().default(""),
   STORAGE_PROVIDER: z.enum(["auto", "cloudinary", "local"]).default("auto"),
   UPLOAD_DIR: z.string().default("./uploads"),
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(""),
@@ -55,4 +56,7 @@ export const env = {
       : parsed.data.CORS_ORIGINS.split(",")
           .map((s) => s.trim())
           .filter(Boolean),
+  dnsServersList: parsed.data.DNS_SERVERS.split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
 } as const;

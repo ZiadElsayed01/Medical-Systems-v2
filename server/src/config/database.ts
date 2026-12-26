@@ -2,9 +2,9 @@ import dns from "node:dns";
 import mongoose from "mongoose";
 import { env } from "./env";
 
-// Workaround for local Windows/ISP DNS resolvers that refuse UDP SRV lookups for mongodb+srv://
-if (!env.isVercel && env.MONGODB_URI.startsWith("mongodb+srv://")) {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+// Optional DNS override for local networks whose router refuses SRV lookups (configured via DNS_SERVERS env var)
+if (!env.isVercel && env.dnsServersList.length > 0) {
+  dns.setServers(env.dnsServersList);
 }
 
 interface MongooseCache {
