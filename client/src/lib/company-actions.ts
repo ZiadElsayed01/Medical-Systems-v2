@@ -1,28 +1,29 @@
 "use server";
-import { Company } from "@/types";
+import {
+  apiFetch,
+  apiFetchPaginated,
+  UPLOAD_TIMEOUT_MS,
+} from "@/lib/api/client";
+import type { Company } from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_API;
+function revalidateCompanyPaths() {
+  revalidatePath("/(website)", "layout");
+  revalidatePath("/", "page");
+  revalidatePath("/about");
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/dashboard/companies");
+  revalidatePath("/dashboard/products");
+  revalidatePath("/(website)/products");
+}
 
 export async function getCompanies(): Promise<Company[]> {
   try {
-    const payload = await fetch(`${API_URL}/companies`, {
+    const result = await apiFetchPaginated<Company>("/companies?limit=100", {
       cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
-      },
     });
-
-    if (!payload.ok) {
-      console.error("Failed to fetch companies:", payload.status);
-      return [];
-    }
-
-    return await payload.json();
+    return result.data;
   } catch (err) {
     console.error("Fetch companies error:", err);
     return [];
@@ -35,18 +36,9 @@ export async function getCompaniesById({
   id: string;
 }): Promise<Company | null> {
   try {
-    const payload = await fetch(`${API_URL}/companies/${id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
+    return await apiFetch<Company>(`/companies/${id}`, {
+      cache: "no-store",
     });
-
-    if (!payload.ok) {
-      console.error("Failed to fetch company:", payload.status);
-      return null;
-    }
-
-    return await payload.json();
   } catch (err) {
     console.error("Fetch company error:", err);
     return null;
@@ -57,7 +49,7 @@ export async function createCompany({
   companyData,
   logo,
 }: {
-  companyData: Company;
+  companyData: Pick<Company, "name" | "description">;
   logo: File;
 }) {
   const cookieStore = await cookies();
@@ -72,37 +64,15 @@ export async function createCompany({
   formData.append("description", companyData.description);
   formData.append("logo", logo);
 
-  const payload = await fetch(`${API_URL}/companies`, {
+  const created = await apiFetch<Company>("/companies", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: formData,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 
-  if (!payload.ok) {
-    const errorText = await payload.text();
-    let errorMessage = "Failed to create company";
-
-    try {
-      const errorData = JSON.parse(errorText);
-      errorMessage = errorData.message || errorData.error || errorMessage;
-    } catch {
-      errorMessage = errorText || errorMessage;
-    }
-
-    throw new Error(errorMessage);
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/about");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return await payload.json();
+  revalidateCompanyPaths();
+  return created;
 }
 
 export async function updateCompany({
@@ -111,7 +81,7 @@ export async function updateCompany({
   logo,
 }: {
   id: string;
-  companyData: Company;
+  companyData: Pick<Company, "name" | "description">;
   logo?: File;
 }) {
   const cookieStore = await cookies();
@@ -129,37 +99,15 @@ export async function updateCompany({
     formData.append("logo", logo);
   }
 
-  const payload = await fetch(`${API_URL}/companies/${id}`, {
+  const updated = await apiFetch<Company>(`/companies/${id}`, {
     method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: formData,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 
-  if (!payload.ok) {
-    const errorText = await payload.text();
-    let errorMessage = "Failed to update company";
-
-    try {
-      const errorData = JSON.parse(errorText);
-      errorMessage = errorData.message || errorData.error || errorMessage;
-    } catch {
-      errorMessage = errorText || errorMessage;
-    }
-
-    throw new Error(errorMessage);
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/about");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return await payload.json();
+  revalidateCompanyPaths();
+  return updated;
 }
 
 export async function deleteCompany({ id }: { id: string }) {
@@ -170,33 +118,10 @@ export async function deleteCompany({ id }: { id: string }) {
     throw new Error("Authentication required. Please log in again.");
   }
 
-  const payload = await fetch(`${API_URL}/companies/${id}`, {
+  await apiFetch(`/companies/${id}`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
   });
 
-  if (!payload.ok) {
-    const errorText = await payload.text();
-    let errorMessage = "Failed to delete company";
-
-    try {
-      const errorData = JSON.parse(errorText);
-      errorMessage = errorData.message || errorData.error || errorMessage;
-    } catch {
-      errorMessage = errorText || errorMessage;
-    }
-
-    throw new Error(errorMessage);
-  }
-
-  // Revalidate cache to update UI
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/about");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateCompanyPaths();
 }

@@ -11,7 +11,7 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 const AUTOPLAY_MS = 5500;
 
 function slidesFromBestSellers(products: Product[]) {
-  const rows: { id: number; src: string; alt: string }[] = [];
+  const rows: { id: string; src: string; alt: string }[] = [];
   for (const p of products) {
     if (!p.isBestSeller) continue;
     const raw = p.moreViews[0]?.imageUrl ?? p.specificationImageUrl;

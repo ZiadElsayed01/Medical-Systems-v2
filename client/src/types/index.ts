@@ -1,129 +1,76 @@
-export interface Login {
-  token: string;
-  email: string;
-  role: string;
+export * from "./contracts";
+
+import type {
+  AboutDTO,
+  AboutPayload,
+  AuthResponse,
+  CompanyDTO,
+  ContactInfoDTO,
+  ContactInfoPayload,
+  CreateProductPayload,
+  DashboardStatsDTO,
+  HeroPhotoDTO,
+  PaginationMeta,
+  ProductDTO,
+  ProductFileDTO,
+  ProductImageDTO,
+  UpdateProductPayload,
+} from "./contracts";
+
+export type Login = AuthResponse;
+export type Product = ProductDTO;
+export type ProductImage = ProductImageDTO;
+export type ProductFilePreview = ProductFileDTO;
+export type HeroPhoto = HeroPhotoDTO;
+export type About = AboutDTO;
+export type CreateAboutRequest = AboutPayload;
+export type UpdateAboutRequest = Partial<AboutPayload>;
+export type Contact = ContactInfoDTO;
+export type CreateContactRequest = ContactInfoPayload;
+export type UpdateContactRequest = Partial<ContactInfoPayload>;
+export type CreateProductRequest = CreateProductPayload;
+export type UpdateProductRequest = UpdateProductPayload;
+export type DashboardStats = DashboardStatsDTO;
+
+export interface Company extends Omit<CompanyDTO, "logoUrl"> {
+  logoUrl: File | string;
 }
 
-export interface Product {
-  id: number;
-  name: string;
-  features: string;
-  equipmentComponents?: string;
-  options?: string;
-  applications?: string;
-  specificationImageUrl?: string;
-  quickOverview: string;
-  description: string;
-  isBestSeller?: boolean;
-  companyId: number;
-  companyName: string;
-  moreViews: ProductImage[];
-  productFiles?: ProductFilePreview[];
-}
 export interface ProductFile {
-  id: number;
+  id: string;
   name: string;
-  productId: number;
-  fileBlob: string;
-}
-
-export interface ProductFilePreview {
-  id: number;
-  name: string;
-  productId: number;
-  fileUrl: string;
+  productId: string;
+  fileUrl?: string;
+  fileBlob?: string;
 }
 
 export type ProductBrochureRow = ProductFile | ProductFilePreview;
 
-export interface ProductImageFile {
-  id: number;
-  name: string;
-  productId: number;
-  imageBlob: string;
-}
-
-export interface ProductImage {
-  id: number;
-  productId: number;
-  imageUrl: string;
-}
-
 export interface CreateProductImageRequest {
-  productId: number;
+  productId: string;
   imageBlob: File;
 }
 
 export type ProductImageEditable = {
-  id: number;
-  productId: number;
+  id: string;
+  productId: string;
   imageBlob: File;
 };
 
 /** Mixed gallery: URLs from GET + local `File` rows before upload */
 export type ProductGalleryImage = ProductImage | ProductImageEditable;
 
-export interface Company {
-  id: number;
-  name: string;
-  description: string;
-  logoUrl: File | string;
-}
-
-export interface CreateProductRequest {
-  name: string;
-  features?: string;
-  equipmentComponents?: string;
-  options?: string;
-  applications?: string;
-  quickOverview: string;
-  description: string;
-  isBestSeller?: boolean;
-  companyId: number;
-}
-
 export interface CreateProductFileRequest {
-  productId: number;
+  productId: string;
   name: string;
   fileBlob: File;
 }
 
-export type UpdateProductRequest = Partial<CreateProductRequest>;
 export type UpdateProductImageRequest = Partial<CreateProductImageRequest>;
 
 export interface ProductPage {
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  pageable: {
-    paged: boolean;
-    pageNumber: number;
-    pageSize: number;
-    offset: number;
-    sort: {
-      sorted: boolean;
-      empty: boolean;
-      unsorted: boolean;
-    };
-    unpaged: boolean;
-  };
-  size: number;
-  content: Product[];
-  number: number;
-  sort: {
-    sorted: boolean;
-    empty: boolean;
-    unsorted: boolean;
-  };
-  numberOfElements: number;
-  last: boolean;
-  empty: boolean;
-}
-
-export interface HeroPhoto {
-  id: number;
-  photoUrl: string;
-  mediaType?: "image" | "video";
+  data: Product[];
+  meta: PaginationMeta;
 }
 
 export interface CreateHeroPhotoRequest {
@@ -136,47 +83,3 @@ export interface CreateCompanyRequest {
 }
 
 export type UpdateCompanyRequest = Partial<CreateCompanyRequest>;
-
-export interface About {
-  id: number;
-  Introduction: {
-    title: string;
-    subTitle: string;
-    description: string;
-  };
-  managerMessage: string;
-  about: string;
-}
-
-export interface CreateAboutRequest {
-  Introduction: {
-    title: string;
-    subTitle: string;
-    description: string;
-  };
-  managerMessage: string;
-  about: string;
-}
-
-export type UpdateAboutRequest = Partial<CreateAboutRequest>;
-
-export interface Contact {
-  id: number;
-  address: string;
-  lan: string;
-  lat: string;
-  email: string;
-  fax: string;
-  phone: string;
-}
-
-export interface CreateContactRequest {
-  address: string;
-  lan: string;
-  lat: string;
-  email: string;
-  fax: string;
-  phone: string;
-}
-
-export type UpdateContactRequest = Partial<CreateContactRequest>;

@@ -2,8 +2,7 @@ import { HeroPhotoManager } from "@/components/dashboard/hero-photo-manager";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCompanies } from "@/lib/company-actions";
-import { getAllProducts } from "@/lib/product-actions";
+import { getDashboardStats } from "@/lib/product-actions";
 import { Building, Package, Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -11,8 +10,7 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const companies = await getCompanies();
-  const products = await getAllProducts();
+  const stats = await getDashboardStats();
 
   return (
     <div className="min-h-screen p-6 space-y-8">
@@ -50,7 +48,7 @@ export default async function Dashboard() {
           </CardHeader>
           <CardContent className="pt-0">
             <p className="text-4xl font-bold bg-linear-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent">
-              {products.totalElements ? products.totalElements : 0}
+              {stats.totalProducts}
             </p>
             <p className="text-sm text-gray-500 mt-1">Active products</p>
           </CardContent>
@@ -67,7 +65,7 @@ export default async function Dashboard() {
           </CardHeader>
           <CardContent className="pt-0">
             <p className="text-4xl font-bold bg-linear-to-r from-purple-600 to-purple-700 bg-clip-text text-transparent">
-              {companies.length ? companies.length : 0}
+              {stats.totalCompanies}
             </p>
             <p className="text-sm text-gray-500 mt-1">Registered companies</p>
           </CardContent>

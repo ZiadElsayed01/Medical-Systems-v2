@@ -22,9 +22,9 @@ import { Product } from "@/types";
 
 interface ProductCardProps {
   product: Product;
-  onView?: (id: number) => void;
-  onEdit?: (id: number) => void;
-  onDelete?: (id: number) => void;
+  onView?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function ProductCard({

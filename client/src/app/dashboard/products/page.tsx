@@ -10,7 +10,7 @@ import { useState } from "react";
 export const dynamic = "force-dynamic";
 
 export default function ProductsPage() {
-  const [currentPage, setCurrentPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 12;
   const { productsPage, loading, error, refetch } = useProducts(
     currentPage,

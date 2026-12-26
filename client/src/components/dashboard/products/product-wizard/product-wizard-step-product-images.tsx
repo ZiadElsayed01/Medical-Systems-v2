@@ -6,7 +6,7 @@ import { ProductGalleryImage } from "@/types";
 import { Images } from "lucide-react";
 
 interface ProductWizardStepProductImagesProps {
-  productId: number;
+  productId: string;
   productImages: ProductGalleryImage[];
   onImagesChange: (images: ProductGalleryImage[]) => void;
 }

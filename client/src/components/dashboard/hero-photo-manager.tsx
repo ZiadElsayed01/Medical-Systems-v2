@@ -97,9 +97,9 @@ export function HeroPhotoManager() {
     }
   };
 
-  const handleDeletePhoto = async (photoId: number) => {
+  const handleDeletePhoto = async (photoId: string) => {
     try {
-      await deleteHeroPhoto(photoId.toString());
+      await deleteHeroPhoto(photoId);
       setHeroPhotos((prev) => prev.filter((photo) => photo.id !== photoId));
       toast.success("Hero media deleted successfully");
     } catch (error) {

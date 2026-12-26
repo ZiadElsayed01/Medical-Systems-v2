@@ -36,7 +36,7 @@ interface UseProductWizardOptions {
   form: UseFormReturn<ProductFormInput, unknown, ProductFormInput>;
   media: UseProductMediaApi;
   router: { push: (href: string) => void; refresh: () => void };
-  onProductUpdated?: () => void; // Callback to refresh companies
+  onProductUpdated?: () => void;
 }
 
 export function useProductWizard({
@@ -52,7 +52,7 @@ export function useProductWizard({
     [],
   );
   const [stepIndex, setStepIndex] = useState(0);
-  const [createdProductId, setCreatedProductId] = useState<number | null>(null);
+  const [createdProductId, setCreatedProductId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -65,14 +65,14 @@ export function useProductWizard({
   const isLastStep = stepIndex >= steps.length - 1;
 
   const effectiveProductId = useMemo(() => {
-    if (mode === "edit" && productId) return parseInt(productId, 10);
-    if (createdProductId != null) return createdProductId;
-    return 0;
+    if (mode === "edit" && productId) return productId;
+    if (createdProductId) return createdProductId;
+    return "";
   }, [mode, productId, createdProductId]);
 
   const uploadPendingProductImages = useCallback(
-    async (pid: number) => {
-      if (pid <= 0) return;
+    async (pid: string) => {
+      if (!pid) return;
       const uploadPromises = media.productImages
         .filter(
           (image): image is ProductImageEditable =>
@@ -95,21 +95,18 @@ export function useProductWizard({
     try {
       const data = productSchema.parse(form.getValues());
       if (mode === "add") {
-        if (createdProductId == null) {
+        if (!createdProductId) {
           const created = await createProduct(data);
           setCreatedProductId(created.id);
           toast.success("Product draft saved — continue with media");
           return;
         }
-        await updateProduct(String(createdProductId), data);
+        await updateProduct(createdProductId, data);
         return;
       }
-      // In edit mode, update the existing product
       if (mode === "edit" && productId) {
         const updatedProduct = await updateProduct(productId, data);
-        // Optionally update form with latest data (especially company name if changed)
         if (data.companyId && updatedProduct.companyId !== data.companyId) {
-          // Company ID was updated, the backend should return the correct company name
           form.reset({
             ...form.getValues(),
             companyId: updatedProduct.companyId,
@@ -118,28 +115,16 @@ export function useProductWizard({
       }
     } catch (err) {
       console.error("Error in persistBasicStep:", err);
-      if (
-        err instanceof Error &&
-        err.message.includes("Failed to create product")
-      ) {
-        // Re-throw API errors to be handled by the main error handler
+      if (err instanceof Error) {
         throw err;
       }
-      if (
-        err instanceof Error &&
-        err.message.includes("Failed to update product")
-      ) {
-        // Re-throw API errors to be handled by the main error handler
-        throw err;
-      }
-      // Handle validation errors
       toast.error("Please check all required fields and try again");
       throw err;
     }
   }, [mode, createdProductId, productId, form]);
 
   const runSpecificationStep = useCallback(
-    async (pid: number) => {
+    async (pid: string) => {
       if (!media.specificationImage) return;
       await uploadProductSpecificationImage(pid, media.specificationImage);
       toast.success("Specification image uploaded successfully");
@@ -148,7 +133,7 @@ export function useProductWizard({
   );
 
   const runBrochuresStep = useCallback(
-    async (pid: number) => {
+    async (pid: string) => {
       if (media.pdfFiles.length === 0) return;
       const uploads = media.pdfFiles.map((file) =>
         uploadProductFileClient(pid, file),
@@ -161,19 +146,16 @@ export function useProductWizard({
 
   const finishEdit = useCallback(async () => {
     if (!productId) throw new Error("Missing product");
-    const pid = parseInt(productId, 10);
     if (!media.validateImagesStep()) return;
     if (!media.validateBrochuresStep(true)) return;
 
     const data = productSchema.parse(form.getValues());
-    await uploadPendingProductImages(pid);
-    await runSpecificationStep(pid);
-    await runBrochuresStep(pid);
+    await uploadPendingProductImages(productId);
+    await runSpecificationStep(productId);
+    await runBrochuresStep(productId);
 
-    // Update product and get the latest data with correct company name
     const updatedProduct = await updateProduct(productId, data);
 
-    // Update form with the latest product data to ensure company name is correct
     form.reset({
       name: updatedProduct.name,
       quickOverview: updatedProduct.quickOverview,
@@ -188,7 +170,6 @@ export function useProductWizard({
 
     toast.success("Product updated successfully");
 
-    // Trigger callback to refresh companies if provided
     if (onProductUpdated) {
       onProductUpdated();
     }
@@ -212,16 +193,14 @@ export function useProductWizard({
 
   const finishAddFromBrochures = useCallback(async () => {
     const pid = createdProductId;
-    if (pid == null) throw new Error("Missing created product");
+    if (!pid) throw new Error("Missing created product");
 
-    // Validate brochures step before proceeding
     if (!media.validateBrochuresStep(true)) {
       toast.error("Please check brochure files and try again");
       return;
     }
 
     try {
-      // Only upload brochures in this step - other media were already uploaded in their respective steps
       await runBrochuresStep(pid);
       await completeAddAndRedirect();
     } catch (error) {
@@ -252,12 +231,11 @@ export function useProductWizard({
           return;
         }
         const pid = effectiveProductId;
-        if (pid <= 0) {
+        if (!pid) {
           toast.error("Product is not ready yet");
           return;
         }
         try {
-          // Only upload specification image in this step - other media are handled in their respective steps
           await runSpecificationStep(pid);
         } catch (error) {
           console.error("Error uploading specification:", error);
@@ -279,12 +257,11 @@ export function useProductWizard({
         }
         if (mode === "add") {
           const pid = effectiveProductId;
-          if (pid <= 0) {
+          if (!pid) {
             toast.error("Product is not ready yet");
             return;
           }
           try {
-            // Only upload product images in this step - other media were/will be handled in their respective steps
             await uploadPendingProductImages(pid);
             toast.success("Product images uploaded successfully");
           } catch (error) {
@@ -345,13 +322,13 @@ export function useProductWizard({
   }, []);
 
   const cancel = useCallback(async () => {
-    if (mode !== "add" || createdProductId == null) {
+    if (mode !== "add" || !createdProductId) {
       router.push("/dashboard/products");
       return;
     }
     setBusy(true);
     try {
-      await deleteProduct(String(createdProductId));
+      await deleteProduct(createdProductId);
     } catch (err) {
       console.error(err);
       toast.error(

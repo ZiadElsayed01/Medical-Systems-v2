@@ -1,12 +1,12 @@
 import { Reveal } from "@/components/motion/reveal";
 import SectionHeader from "@/components/shared/section-header";
-import { Product } from "@/types";
+import { ProductPage } from "@/types";
 import { Suspense } from "react";
 import { ProductsShowcase } from "../products-showcase";
 import ProductsCarouselSkeleton from "../skeletons/products-carousel-skeleton";
 
 interface BestSellerProps {
-  productsPromise: Promise<{ content: Product[] }>;
+  productsPromise: Promise<ProductPage>;
 }
 
 export default async function BestSeller({ productsPromise }: BestSellerProps) {

@@ -1,7 +1,11 @@
+import { getApiBaseUrl, UPLOAD_TIMEOUT_MS } from "@/lib/api/client";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-export const maxDuration = 300;
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
@@ -11,24 +15,38 @@ export async function POST(request: NextRequest) {
   }
 
   const formData = await request.formData();
-  const apiUrl = process.env.NEXT_PUBLIC_LOGIN_BASE_API;
+  const apiUrl = getApiBaseUrl();
 
-  const res = await fetch(`${apiUrl}/hero-photos`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
 
-  if (!res.ok) {
+  try {
+    const res = await fetch(`${apiUrl}/hero-photos`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+      signal: controller.signal,
+    });
+
     const text = await res.text();
-    return NextResponse.json(
-      { error: text || "Failed to upload hero media" },
-      { status: res.status },
-    );
-  }
+    if (!res.ok) {
+      let message = text || "Failed to upload hero media";
+      try {
+        const errJson = JSON.parse(text) as { message?: string };
+        if (errJson.message) message = errJson.message;
+      } catch {
+        /* keep raw text */
+      }
+      return NextResponse.json({ error: message }, { status: res.status });
+    }
 
-  const data = await res.json();
-  return NextResponse.json(data);
+    const parsed = JSON.parse(text) as { data?: unknown };
+    revalidatePath("/", "page");
+    revalidatePath("/dashboard", "page");
+    return NextResponse.json(parsed.data ?? parsed);
+  } finally {
+    clearTimeout(timer);
+  }
 }

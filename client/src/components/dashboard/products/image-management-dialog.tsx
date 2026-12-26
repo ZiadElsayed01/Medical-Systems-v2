@@ -20,7 +20,7 @@ import React, { useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 interface ImageManagementDialogProps {
-  productId: number;
+  productId: string;
   existingImages: ProductGalleryImage[];
   onImagesChange: (images: ProductGalleryImage[]) => void;
   children: React.ReactNode;
@@ -40,7 +40,7 @@ export function ImageManagementDialog({
   const [images, setImages] = useState<ProductGalleryImage[]>(existingImages);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [previewUrls, setPreviewUrls] = useState<Record<number, string>>({});
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
 
   // Returns URL for previewing an image
   const getImagePreviewSrc = (img: ProductGalleryImage) => {
@@ -71,11 +71,11 @@ export function ImageManagementDialog({
 
     setIsUploading(true);
     try {
-      if (productId === 0) {
+      if (!productId) {
         // New product: add locally
         const tempImage: ProductImageEditable = {
-          id: Date.now(),
-          productId: 0,
+          id: `temp-${Date.now()}`,
+          productId: "",
           imageBlob: file,
         };
         const updatedImages = [...images, tempImage];
@@ -104,7 +104,7 @@ export function ImageManagementDialog({
     }
   };
 
-  const handleDeleteImage = async (imageId: number) => {
+  const handleDeleteImage = async (imageId: string) => {
     try {
       const url = previewUrls[imageId];
       if (url) {
@@ -119,7 +119,7 @@ export function ImageManagementDialog({
       const img = images.find((i) => i.id === imageId);
       if (!img) return;
 
-      if (isEditableImage(img) && (productId === 0 || img.id < 0)) {
+      if (isEditableImage(img) && (!productId || img.id.startsWith("temp-"))) {
         // Remove local file
         const updatedImages = images.filter((i) => i.id !== imageId);
         setImages(updatedImages);
@@ -127,7 +127,7 @@ export function ImageManagementDialog({
         toast.success("Image removed successfully");
       } else {
         // Delete from server
-        await deleteProductImage(imageId.toString());
+        await deleteProductImage(imageId);
         const updatedImages = images.filter((i) => i.id !== imageId);
         setImages(updatedImages);
         onImagesChange(updatedImages);

@@ -1,54 +1,79 @@
 "use server";
 
 import {
+  ApiClientError,
+  apiFetch,
+  apiFetchPaginated,
+  UPLOAD_TIMEOUT_MS,
+} from "@/lib/api/client";
+import type {
+  CreateHeroPhotoRequest,
   CreateProductFileRequest,
   CreateProductImageRequest,
   CreateProductRequest,
+  DashboardStats,
+  HeroPhoto,
   Product,
   ProductFile,
   ProductFilePreview,
   ProductImage,
   ProductPage,
+  ProductQueryParams,
   UpdateProductRequest,
-  HeroPhoto,
-  CreateHeroPhotoRequest,
 } from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-
-const API_URL = process.env.NEXT_PUBLIC_BASE_API;
-const API_HERO_URL = process.env.NEXT_PUBLIC_LOGIN_BASE_API;
-
-/* ===========================
-Helpers
-=========================== */
 
 async function getAuthToken() {
   const cookieStore = await cookies();
   return cookieStore.get("token")?.value;
 }
 
-async function safeFetch<T>(url: string): Promise<T | null> {
+function revalidateProductPaths() {
+  revalidatePath("/(website)", "layout");
+  revalidatePath("/", "page");
+  revalidatePath("/dashboard", "layout");
+  revalidatePath("/dashboard/companies");
+  revalidatePath("/dashboard/products");
+  revalidatePath("/(website)/products");
+}
+
+const EMPTY_PRODUCT_PAGE: ProductPage = {
+  data: [],
+  meta: {
+    page: 1,
+    limit: 12,
+    totalItems: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  },
+};
+
+/* ===========================
+Dashboard Stats
+=========================== */
+
+export async function getDashboardStats(): Promise<DashboardStats> {
   try {
-    const res = await fetch(url, {
+    return await apiFetch<DashboardStats>("/stats", {
       cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
-      },
-      next: {
-        tags: ["products"],
-      },
     });
-
-    if (!res.ok) return null;
-
-    return await res.json();
   } catch (err) {
-    console.error("Fetch error:", err);
-    return null;
+    console.error("Fetch dashboard stats error:", err);
+    return {
+      totalProducts: 0,
+      totalCompanies: 0,
+      totalBestSellers: 0,
+      totalHeroMedia: 0,
+      productsByStatus: {
+        AVAILABLE: 0,
+        OUT_OF_STOCK: 0,
+        DISCONTINUED: 0,
+      },
+      productsPerCompany: [],
+    };
   }
 }
 
@@ -57,101 +82,78 @@ Products
 =========================== */
 
 export async function getProducts(
-  page: number = 0,
-  size: number = 10,
+  page = 1,
+  limit = 12,
+  filters?: Omit<ProductQueryParams, "page" | "limit">,
 ): Promise<ProductPage> {
-  const pageableParams = new URLSearchParams({
-    page: page.toString(),
-    size: size.toString(),
+  const params = new URLSearchParams({
+    page: String(Math.max(1, page)),
+    limit: String(Math.min(100, Math.max(1, limit))),
   });
-  const data = await safeFetch<ProductPage>(
-    `${API_URL}/products?${pageableParams}`,
-  );
-  return (
-    data ?? {
-      totalElements: 0,
-      totalPages: 0,
-      first: true,
-      pageable: {
-        paged: true,
-        pageNumber: 0,
-        pageSize: 0,
-        offset: 0,
-        sort: {
-          sorted: true,
-          empty: true,
-          unsorted: true,
-        },
-        unpaged: true,
-      },
-      size: 0,
-      content: [],
-      number: 0,
-      sort: {
-        sorted: true,
-        empty: true,
-        unsorted: true,
-      },
-      numberOfElements: 0,
-      last: true,
-      empty: true,
-    }
-  );
+
+  if (filters?.search?.trim()) params.set("search", filters.search.trim());
+  if (filters?.companyId) params.set("companyId", filters.companyId);
+  if (filters?.companyName?.trim())
+    params.set("companyName", filters.companyName.trim());
+  if (filters?.isBestSeller !== undefined)
+    params.set("isBestSeller", String(filters.isBestSeller));
+  if (filters?.status) params.set("status", filters.status);
+  if (filters?.sort) params.set("sort", filters.sort);
+
+  try {
+    return await apiFetchPaginated<Product>(`/products?${params.toString()}`, {
+      cache: "no-store",
+    });
+  } catch (err) {
+    console.error("Fetch products error:", err);
+    return EMPTY_PRODUCT_PAGE;
+  }
 }
 
 export async function getAllProducts(params?: {
   page?: number;
+  limit?: number;
   size?: number;
+  search?: string;
+  companyName?: string;
+  isBestSeller?: boolean;
 }): Promise<ProductPage> {
-  const page = params?.page ?? 0;
-  const size = params?.size ?? 100;
-  const pageableParams = new URLSearchParams({
-    page: page.toString(),
-    size: size.toString(),
+  return getProducts(params?.page ?? 1, params?.limit ?? params?.size ?? 100, {
+    search: params?.search,
+    companyName: params?.companyName,
+    isBestSeller: params?.isBestSeller,
   });
-  const data = await safeFetch<ProductPage>(
-    `${API_URL}/products?${pageableParams}`,
-  );
-  return (
-    data ?? {
-      totalElements: 0,
-      totalPages: 0,
-      first: true,
-      pageable: {
-        paged: true,
-        pageNumber: 0,
-        pageSize: 0,
-        offset: 0,
-        sort: {
-          sorted: true,
-          empty: true,
-          unsorted: true,
-        },
-        unpaged: true,
-      },
-      size: 0,
-      content: [],
-      number: 0,
-      sort: {
-        sorted: true,
-        empty: true,
-        unsorted: true,
-      },
-      numberOfElements: 0,
-      last: true,
-      empty: true,
-    }
-  );
+}
+
+export async function getBestSellerProducts(limit = 20): Promise<ProductPage> {
+  return getProducts(1, limit, { isBestSeller: true });
 }
 
 export async function getProduct(id: string): Promise<Product> {
-  const data = await safeFetch<Product>(`${API_URL}/products/${id}`);
-
-  if (!data) {
-    notFound();
+  try {
+    return await apiFetch<Product>(`/products/${id}`, {
+      cache: "no-store",
+    });
+  } catch (err) {
+    if (err instanceof ApiClientError && (err.status === 404 || err.status === 400)) {
+      notFound();
+    }
+    throw err;
   }
+}
 
-  return data!;
+export async function getRelatedProducts(
+  id: string,
+  limit = 6,
+): Promise<Product[]> {
+  try {
+    return await apiFetch<Product[]>(`/products/${id}/related?limit=${limit}`, {
+      cache: "no-store",
+    });
+  } catch (err) {
+    console.error("Fetch related products error:", err);
+    return [];
+  }
 }
 
 export async function createProduct(
@@ -159,46 +161,14 @@ export async function createProduct(
 ): Promise<Product> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_URL}/products`, {
+  const created = await apiFetch<Product>("/products", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
+    token,
     body: JSON.stringify(productData),
   });
 
-  if (!res.ok) {
-    let errorMessage = "Failed to create product";
-    try {
-      const errorData = await res.json();
-      if (errorData.message) {
-        errorMessage = errorData.message;
-      } else if (errorData.error) {
-        errorMessage = errorData.error;
-      }
-    } catch {
-      // If JSON parsing fails, try to get text response
-      try {
-        const textError = await res.text();
-        if (textError) {
-          errorMessage = textError;
-        }
-      } catch {
-        // Use default error message
-      }
-    }
-    throw new Error(errorMessage);
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return res.json();
+  revalidateProductPaths();
+  return created;
 }
 
 export async function updateProduct(
@@ -207,97 +177,32 @@ export async function updateProduct(
 ): Promise<Product> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_URL}/products/${id}`, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(productData),
-  });
+  try {
+    const updated = await apiFetch<Product>(`/products/${id}`, {
+      method: "PUT",
+      token,
+      body: JSON.stringify(productData),
+    });
 
-  if (res.status === 404) {
-    notFound();
-  }
-
-  if (!res.ok) {
-    let errorMessage = "Failed to update product";
-    try {
-      const errorData = await res.json();
-      if (errorData.message) {
-        errorMessage = errorData.message;
-      } else if (errorData.error) {
-        errorMessage = errorData.error;
-      }
-    } catch {
-      try {
-        const textError = await res.text();
-        if (textError) {
-          errorMessage = textError;
-        }
-      } catch {
-        // Use default error message
-      }
+    revalidateProductPaths();
+    return updated;
+  } catch (err) {
+    if (err instanceof ApiClientError && err.status === 404) {
+      notFound();
     }
-    throw new Error(errorMessage);
+    throw err;
   }
-
-  // Get the updated product data to ensure we have the latest company name
-  const updatedProduct = await res.json();
-
-  // If the update included a company change, refresh the product data to get the correct company name
-  if (
-    productData.companyId &&
-    updatedProduct.companyId !== productData.companyId
-  ) {
-    // Fallback: try to get the fresh product data to ensure correct company name
-    try {
-      const freshRes = await fetch(`${API_URL}/products/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (freshRes.ok) {
-        const freshProduct = await freshRes.json();
-        // Use the fresh data if it has the correct company ID
-        if (freshProduct.companyId === productData.companyId) {
-          Object.assign(updatedProduct, freshProduct);
-        }
-      }
-    } catch (error) {
-      console.warn("Could not fetch fresh product data:", error);
-    }
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-  return updatedProduct;
 }
 
 export async function deleteProduct(id: string): Promise<void> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_URL}/products/${id}`, {
+  await apiFetch(`/products/${id}`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to delete product");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateProductPaths();
 }
 
 /* ===========================
@@ -305,18 +210,26 @@ Product Images
 =========================== */
 
 export async function getProductImages(): Promise<ProductImage[]> {
-  const data = await safeFetch<ProductImage[]>(`${API_URL}/product-images`);
-  return data ?? [];
+  try {
+    return await apiFetch<ProductImage[]>("/product-images", {
+      cache: "no-store",
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getProductImage(id: string): Promise<ProductImage> {
-  const data = await safeFetch<ProductImage>(`${API_URL}/product-images/${id}`);
-
-  if (!data) {
-    notFound();
+  try {
+    return await apiFetch<ProductImage>(`/product-images/${id}`, {
+      cache: "no-store",
+    });
+  } catch (err) {
+    if (err instanceof ApiClientError && err.status === 404) {
+      notFound();
+    }
+    throw err;
   }
-
-  return data!;
 }
 
 export async function createProductImage(
@@ -325,55 +238,36 @@ export async function createProductImage(
   const token = await getAuthToken();
 
   const formData = new FormData();
-  formData.append("productId", imageData.productId.toString());
+  formData.append("productId", imageData.productId);
   formData.append("imageBlob", imageData.imageBlob);
 
-  const res = await fetch(`${API_URL}/product-images`, {
+  const created = await apiFetch<ProductImage>("/product-images", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: formData,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to upload product image");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return res.json();
+  revalidateProductPaths();
+  return created;
 }
 
 export async function deleteProductImage(id: string): Promise<void> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_URL}/product-images/${id}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  if (res.status === 404) {
-    notFound();
+  try {
+    await apiFetch(`/product-images/${id}`, {
+      method: "DELETE",
+      token,
+    });
+  } catch (err) {
+    if (err instanceof ApiClientError && err.status === 404) {
+      notFound();
+    }
+    throw err;
   }
 
-  if (!res.ok) {
-    throw new Error("Failed to delete image");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateProductPaths();
 }
 
 /* ===========================
@@ -381,13 +275,16 @@ Product Files
 =========================== */
 
 export async function getProductFiles(
-  productId: number,
+  productId: string,
 ): Promise<ProductFilePreview[]> {
-  const data = await safeFetch<ProductFilePreview[]>(
-    `${API_URL}/product-files/product/${productId}`,
-  );
-
-  return data ?? [];
+  try {
+    return await apiFetch<ProductFilePreview[]>(
+      `/product-files/product/${productId}`,
+      { cache: "no-store" },
+    );
+  } catch {
+    return [];
+  }
 }
 
 export async function createProductFile(
@@ -396,93 +293,53 @@ export async function createProductFile(
   const token = await getAuthToken();
 
   const formData = new FormData();
-  formData.append("productId", fileData.productId.toString());
+  formData.append("productId", fileData.productId);
   formData.append("name", fileData.name);
   formData.append("fileBlob", fileData.fileBlob);
 
-  const res = await fetch(`${API_URL}/product-files`, {
+  const created = await apiFetch<ProductFile>("/product-files", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: formData,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to upload file");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return res.json();
+  revalidateProductPaths();
+  return created;
 }
 
 export async function deleteProductFile(id: string): Promise<void> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_URL}/product-files/${id}`, {
+  await apiFetch(`/product-files/${id}`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to delete file");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateProductPaths();
 }
 
 export async function uploadProductSpecificationImage(
-  productId: number,
+  productId: string,
   specificationImage: File,
-): Promise<void> {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
+): Promise<Product> {
+  const token = await getAuthToken();
 
-    const formData = new FormData();
-    formData.append("file", specificationImage);
+  const formData = new FormData();
+  formData.append("file", specificationImage);
 
-    const res = await fetch(
-      `${API_URL}/products/${productId}/specification-image`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      },
-    );
+  const updated = await apiFetch<Product>(
+    `/products/${productId}/specification-image`,
+    {
+      method: "PUT",
+      token,
+      body: formData,
+      timeoutMs: UPLOAD_TIMEOUT_MS,
+    },
+  );
 
-    if (!res.ok) {
-      const error = await res.text();
-      throw new Error(
-        error || `Failed to upload specification image (${res.status})`,
-      );
-    }
-  } catch (error) {
-    console.error("Upload specification image error:", error);
-    throw error;
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateProductPaths();
+  return updated;
 }
 
 /* ===========================
@@ -491,22 +348,12 @@ Hero Photos
 
 export async function getHeroPhotos(): Promise<HeroPhoto[]> {
   try {
-    const response = await fetch(`${API_HERO_URL}/hero-photos`, {
+    return await apiFetch<HeroPhoto[]>("/hero-photos", {
       next: {
-        revalidate: 3600, // Cache for 1 hour
+        revalidate: 300,
         tags: ["hero-photos"],
       },
-      headers: {
-        "Cache-Control": "public, max-age=3600, s-maxage=3600",
-      },
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch hero photos: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data;
   } catch (error) {
     console.error("Fetch hero photos error:", error);
     return [];
@@ -521,46 +368,24 @@ export async function createHeroPhoto(
   const formData = new FormData();
   formData.append("file", imageData.media);
 
-  const res = await fetch(`${API_HERO_URL}/hero-photos`, {
+  const created = await apiFetch<HeroPhoto>("/hero-photos", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: formData,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to upload hero photo");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
-
-  return res.json();
+  revalidateProductPaths();
+  return created;
 }
 
 export async function deleteHeroPhoto(id: string): Promise<void> {
   const token = await getAuthToken();
 
-  const res = await fetch(`${API_HERO_URL}/hero-photos/${id}`, {
+  await apiFetch(`/hero-photos/${id}`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    token,
   });
 
-  if (!res.ok) {
-    throw new Error("Failed to delete hero photo");
-  }
-
-  revalidatePath("/(website)", "layout");
-  revalidatePath("/", "page");
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/dashboard/companies");
-  revalidatePath("/dashboard/products");
-  revalidatePath("/(website)/products");
+  revalidateProductPaths();
 }

@@ -1,45 +1,41 @@
 "use server";
-import { Contact, CreateContactRequest, UpdateContactRequest } from "@/types";
+import { apiFetch } from "@/lib/api/client";
+import type {
+  Contact,
+  CreateContactRequest,
+  UpdateContactRequest,
+} from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_API;
-
 export async function getContact(): Promise<Contact[]> {
-  const payload = await fetch(`${API_URL}/contact-info`, {
-    next: { revalidate: 86400 },
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  return await payload.json();
+  try {
+    return await apiFetch<Contact[]>("/contact-info", {
+      next: { revalidate: 300 },
+    });
+  } catch (err) {
+    console.error("Fetch contact info error:", err);
+    return [];
+  }
 }
 
 export async function createContact(contactData: CreateContactRequest) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
-  const payload = await fetch(`${API_URL}/contact-info`, {
+
+  const created = await apiFetch<Contact>("/contact-info", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: JSON.stringify(contactData),
   });
 
-  if (!payload.ok) {
-    const error = await payload.text();
-    throw new Error(error);
-  }
-
-  revalidatePath("(website)");
+  revalidatePath("/(website)", "layout");
   revalidatePath("/about");
   revalidatePath("/contact");
   revalidatePath("/");
   revalidatePath("/dashboard/about");
   revalidatePath("/dashboard/contact");
-  return await payload.json();
+  return created;
 }
 
 export async function updateContact({
@@ -51,25 +47,18 @@ export async function updateContact({
 }) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
-  const payload = await fetch(`${API_URL}/contact-info/${id}`, {
+
+  const updated = await apiFetch<Contact>(`/contact-info/${id}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: JSON.stringify(contactData),
   });
 
-  if (!payload.ok) {
-    const error = await payload.text();
-    throw new Error(error);
-  }
-
-  revalidatePath("(website)");
+  revalidatePath("/(website)", "layout");
   revalidatePath("/about");
   revalidatePath("/contact");
   revalidatePath("/");
   revalidatePath("/dashboard/about");
   revalidatePath("/dashboard/contact");
-  return await payload.json();
+  return updated;
 }

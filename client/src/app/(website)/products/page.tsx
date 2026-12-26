@@ -1,7 +1,7 @@
 import { ProductsClient } from "@/components/website/products/products-client";
 import ProductsSkeleton from "@/components/website/products/skeletons/products-skeleton";
 import { getCompanies } from "@/lib/company-actions";
-import { getAllProducts } from "@/lib/product-actions";
+import { getProducts } from "@/lib/product-actions";
 import { Suspense } from "react";
 
 // Disable Next.js caching for this page
@@ -29,18 +29,21 @@ async function ProductsResults({
   nameQuery,
   shouldFocus,
 }: ProductsResultsProps) {
-  const products = await getAllProducts({
-    page: currentPage - 1,
-    size: 100,
-  });
-  const companies = await getCompanies();
+  const [productsPage, companies] = await Promise.all([
+    getProducts(currentPage, 9, {
+      companyName: selectedCompany || undefined,
+      search: nameQuery || undefined,
+    }),
+    getCompanies(),
+  ]);
 
   return (
     <ProductsClient
-      initialProducts={products.content}
+      initialProducts={productsPage.data}
+      totalPages={Math.max(1, productsPage.meta.totalPages)}
       initialCompanies={companies}
       selectedCompany={selectedCompany}
-      currentPage={currentPage}
+      currentPage={productsPage.meta.page || currentPage}
       nameQuery={nameQuery}
       shouldFocus={shouldFocus}
     />

@@ -100,7 +100,7 @@ export function LoginForm() {
                       {...register("email")}
                       id="email"
                       type="email"
-                      value="admin@medical-system.com"
+                      defaultValue="admin@medical-system.com"
                       placeholder="Enter your email"
                       className={`pl-10 h-12 ${
                         errors.email
@@ -129,7 +129,7 @@ export function LoginForm() {
                       {...register("password")}
                       id="password"
                       type="password"
-                      value="Admin_123"
+                      defaultValue="Admin_123"
                       placeholder="Enter your password"
                       className={`pl-10 pr-10 h-12 ${
                         errors.password

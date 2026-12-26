@@ -1,4 +1,4 @@
-import { getProduct, getProductFiles } from "@/lib/product-actions";
+import { getProduct } from "@/lib/product-actions";
 import {
   ProductDetailHeader,
   ProductDetailLayout,
@@ -13,12 +13,11 @@ export default async function ProductDetailPage({
 }: ProductDetailPageProps) {
   const { id } = await params;
   const product = await getProduct(id);
-  const productFiles = await getProductFiles(product.id);
 
   return (
     <div>
       <ProductDetailHeader product={product} />
-      <ProductDetailLayout product={{ ...product, productFiles }} />
+      <ProductDetailLayout product={product} />
     </div>
   );
 }

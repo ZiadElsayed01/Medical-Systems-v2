@@ -36,7 +36,7 @@ export function useProductMedia(initialProduct: Product | undefined) {
   }, [specificationImage]);
 
   const imagePreviewUrls = useMemo(() => {
-    const urls: Record<number, string> = {};
+    const urls: Record<string, string> = {};
     productImages.filter(isEditableImage).forEach((img) => {
       urls[img.id] = URL.createObjectURL(img.imageBlob);
     });

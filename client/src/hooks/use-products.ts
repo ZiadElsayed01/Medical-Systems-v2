@@ -1,53 +1,59 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Product, ProductPage } from "@/types";
+import { apiFetch, apiFetchPaginated } from "@/lib/api/client";
+import type { Product, ProductPage } from "@/types";
+import { useCallback, useEffect, useState } from "react";
 
-export function useProducts(page: number = 0, limit: number = 10) {
+export function useProducts(page = 1, limit = 12, search = "") {
   const [productsPage, setProductsPage] = useState<ProductPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const fetchProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const pageableParams = new URLSearchParams({
-        page: page.toString(),
-        size: limit.toString(),
-      });
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API}/products?${pageableParams}`,
-        {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        },
-      );
+  const fetchProducts = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        setLoading(true);
+        setError(null);
+        const params = new URLSearchParams({
+          page: String(Math.max(1, page)),
+          limit: String(Math.max(1, limit)),
+        });
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch products: ${response.status}`);
+        const result = await apiFetchPaginated<Product>(
+          `/products?${params.toString()}`,
+          { cache: "no-store", signal },
+        );
+
+        if (!signal?.aborted) {
+          setProductsPage(result);
+        }
+      } catch (err) {
+        if (signal?.aborted) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch products",
+        );
+        console.error("Fetch products error:", err);
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
-
-      const data = await response.json();
-      setProductsPage(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch products");
-      console.error("Fetch products error:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [page, limit]);
+    },
+    [page, limit, search],
+  );
 
   useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+    const controller = new AbortController();
+    void fetchProducts(controller.signal);
+    return () => controller.abort();
+  }, [fetchProducts, reloadKey]);
 
   const refetch = () => {
-    fetchProducts();
+    setReloadKey((k) => k + 1);
   };
 
   const addProduct = (newProduct: Product) => {
@@ -55,8 +61,11 @@ export function useProducts(page: number = 0, limit: number = 10) {
       if (!prev) return prev;
       return {
         ...prev,
-        content: [newProduct, ...prev.content],
-        totalElements: prev.totalElements + 1,
+        data: [newProduct, ...prev.data],
+        meta: {
+          ...prev.meta,
+          totalItems: prev.meta.totalItems + 1,
+        },
       };
     });
   };
@@ -66,20 +75,23 @@ export function useProducts(page: number = 0, limit: number = 10) {
       if (!prev) return prev;
       return {
         ...prev,
-        content: prev.content.map((product) =>
+        data: prev.data.map((product) =>
           product.id === updatedProduct.id ? updatedProduct : product,
         ),
       };
     });
   };
 
-  const deleteProduct = (productId: number) => {
+  const deleteProduct = (productId: string) => {
     setProductsPage((prev) => {
       if (!prev) return prev;
       return {
         ...prev,
-        content: prev.content.filter((product) => product.id !== productId),
-        totalElements: prev.totalElements - 1,
+        data: prev.data.filter((product) => product.id !== productId),
+        meta: {
+          ...prev.meta,
+          totalItems: Math.max(0, prev.meta.totalItems - 1),
+        },
       };
     });
   };
@@ -99,51 +111,42 @@ export function useProduct(id: string) {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const fetchProduct = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API}/products/${id}`,
-        {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          setProduct(null);
-          return;
-        }
-        throw new Error(`Failed to fetch product: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setProduct(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch product");
-      console.error("Fetch product error:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (id) {
-      fetchProduct();
-    }
-  }, [fetchProduct, id]);
+    if (!id) return;
+    const controller = new AbortController();
+
+    const run = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await apiFetch<Product>(`/products/${id}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setProduct(data);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch product",
+        );
+        console.error("Fetch product error:", err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void run();
+    return () => controller.abort();
+  }, [id, reloadKey]);
 
   const refetch = () => {
-    if (id) {
-      fetchProduct();
-    }
+    if (id) setReloadKey((k) => k + 1);
   };
 
   return {

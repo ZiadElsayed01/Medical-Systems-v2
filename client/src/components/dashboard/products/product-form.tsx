@@ -68,7 +68,7 @@ export function ProductForm({
       options: initialProduct?.options ?? "",
       applications: initialProduct?.applications ?? "",
       isBestSeller: initialProduct?.isBestSeller ?? false,
-      companyId: initialProduct?.companyId ?? 0,
+      companyId: initialProduct?.companyId ?? "",
     },
   });
 
@@ -103,9 +103,9 @@ export function ProductForm({
     });
   }
 
-  async function handleRemoveExistingFile(f: { id: number }) {
+  async function handleRemoveExistingFile(f: { id: string }) {
     if (!productId) return;
-    await deleteProductFile(f.id.toString());
+    await deleteProductFile(f.id);
     setExistingPdfFiles((prev) => prev.filter((x) => x.id !== f.id));
   }
 

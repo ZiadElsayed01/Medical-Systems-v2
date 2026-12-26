@@ -19,7 +19,7 @@ interface ProductGridProps {
 
 export function ProductGrid({
   productsPage,
-  currentPage: externalCurrentPage = 0,
+  currentPage: externalCurrentPage = 1,
   onPageChange: externalOnPageChange,
   refetch,
 }: ProductGridProps) {
@@ -36,8 +36,8 @@ export function ProductGrid({
   const filtered = useMemo(() => {
     if (!productsData) return [];
     const q = nameSearch.trim().toLowerCase();
-    if (!q) return productsData.content;
-    return productsData.content.filter((p) => p.name.toLowerCase().includes(q));
+    if (!q) return productsData.data;
+    return productsData.data.filter((p) => p.name.toLowerCase().includes(q));
   }, [productsData, nameSearch]);
 
   const handlePageChange = async (page: number) => {
@@ -48,7 +48,6 @@ export function ProductGrid({
       // Fallback to internal handling when no external handler
       try {
         await getProducts(page, 12);
-        // This would need state management, but since we're using external props, we rely on parent
         console.log("Page changed to:", page);
       } catch (err) {
         console.error("Failed to load products:", err);
@@ -59,22 +58,22 @@ export function ProductGrid({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleViewProduct = (id: number) => {
+  const handleViewProduct = (id: string) => {
     router.push(`/dashboard/products/${id}`);
   };
 
-  const handleEditProduct = (id: number) => {
+  const handleEditProduct = (id: string) => {
     router.push(`/dashboard/products/${id}/edit`);
   };
 
-  const handleDeleteProduct = async (id: number) => {
+  const handleDeleteProduct = async (id: string) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?",
     );
     if (!confirmed) return;
 
     try {
-      await deleteProduct(id.toString());
+      await deleteProduct(id);
       toast.success("Product deleted successfully");
 
       // Use refetch to get updated data from server
@@ -85,8 +84,8 @@ export function ProductGrid({
       // If current page is now empty and not the first page, go to previous page
       if (
         productsData &&
-        productsData.content.length === 1 &&
-        currentPage > 0
+        productsData.data.length === 1 &&
+        currentPage > 1
       ) {
         handlePageChange(currentPage - 1);
       }
@@ -96,7 +95,7 @@ export function ProductGrid({
     }
   };
 
-  if (!productsData || productsData.content.length === 0) {
+  if (!productsData || productsData.data.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500 text-lg">No products found</p>

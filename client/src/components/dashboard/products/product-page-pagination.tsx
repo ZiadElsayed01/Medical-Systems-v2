@@ -15,20 +15,20 @@ export function ProductPagePagination({
   onPageChange,
   currentPage,
 }: ProductPagePaginationProps) {
-  const { totalPages, first, last } = productsPage;
+  const { totalPages, hasPrevPage, hasNextPage } = productsPage.meta;
 
   if (totalPages <= 1) {
     return null;
   }
 
   const handlePrevious = () => {
-    if (!first) {
+    if (hasPrevPage) {
       onPageChange(currentPage - 1);
     }
   };
 
   const handleNext = () => {
-    if (!last) {
+    if (hasNextPage) {
       onPageChange(currentPage + 1);
     }
   };
@@ -38,18 +38,18 @@ export function ProductPagePagination({
   };
 
   const getVisiblePages = () => {
-    const pages = [];
+    const pages: number[] = [];
     const maxVisible = 5;
 
     if (totalPages <= maxVisible) {
-      for (let i = 0; i < totalPages; i++) {
+      for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
       }
     } else {
-      const start = Math.max(0, currentPage - 2);
-      const end = Math.min(totalPages, start + maxVisible);
+      const start = Math.max(1, currentPage - 2);
+      const end = Math.min(totalPages, start + maxVisible - 1);
 
-      for (let i = start; i < end; i++) {
+      for (let i = start; i <= end; i++) {
         pages.push(i);
       }
     }
@@ -63,7 +63,7 @@ export function ProductPagePagination({
         variant="outline"
         size="sm"
         onClick={handlePrevious}
-        disabled={first}
+        disabled={!hasPrevPage}
         className="flex items-center gap-1"
       >
         <ChevronLeft className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function ProductPagePagination({
             onClick={() => handlePageClick(page)}
             className="min-w-[40px]"
           >
-            {page + 1}
+            {page}
           </Button>
         ))}
       </div>
@@ -88,7 +88,7 @@ export function ProductPagePagination({
         variant="outline"
         size="sm"
         onClick={handleNext}
-        disabled={last}
+        disabled={!hasNextPage}
         className="flex items-center gap-1"
       >
         Next

@@ -53,7 +53,7 @@ export const productSchema = z.object({
   options: z.string().optional(),
   applications: z.string().optional(),
   isBestSeller: z.boolean().default(false),
-  companyId: z.number().min(1, "Company is required"),
+  companyId: z.string().min(1, "Company is required"),
 });
 
 export const contactWebsiteFormSchema = z.object({

@@ -1,51 +1,51 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Company } from "@/types";
+import { apiFetch, apiFetchPaginated } from "@/lib/api/client";
+import type { Company } from "@/types";
+import { useEffect, useState } from "react";
 
 export function useCompanies() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const fetchCompanies = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API}/companies`,
-        {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch companies: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setCompanies(data);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to fetch companies",
-      );
-      console.error("Fetch companies error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    fetchCompanies();
-  }, []);
+    const controller = new AbortController();
+
+    const fetchCompanies = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const result = await apiFetchPaginated<Company>(
+          "/companies?limit=100",
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          },
+        );
+        if (!controller.signal.aborted) {
+          setCompanies(result.data);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch companies",
+        );
+        console.error("Fetch companies error:", err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void fetchCompanies();
+    return () => controller.abort();
+  }, [reloadKey]);
 
   const refetch = () => {
-    fetchCompanies();
+    setReloadKey((k) => k + 1);
   };
 
   const addCompany = (newCompany: Company) => {
@@ -60,7 +60,7 @@ export function useCompanies() {
     );
   };
 
-  const deleteCompany = (companyId: number) => {
+  const deleteCompany = (companyId: string) => {
     setCompanies((prev) => prev.filter((company) => company.id !== companyId));
   };
 
@@ -79,51 +79,42 @@ export function useCompany(id: string) {
   const [company, setCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const fetchCompany = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_API}/companies/${id}`,
-        {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            Pragma: "no-cache",
-            Expires: "0",
-          },
-        },
-      );
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          setCompany(null);
-          return;
-        }
-        throw new Error(`Failed to fetch company: ${response.status}`);
-      }
-
-      const data = await response.json();
-      setCompany(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch company");
-      console.error("Fetch company error:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (id) {
-      fetchCompany();
-    }
-  }, [id, fetchCompany]);
+    if (!id) return;
+    const controller = new AbortController();
+
+    const fetchCompany = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await apiFetch<Company>(`/companies/${id}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setCompany(data);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch company",
+        );
+        console.error("Fetch company error:", err);
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void fetchCompany();
+    return () => controller.abort();
+  }, [id, reloadKey]);
 
   const refetch = () => {
-    if (id) {
-      fetchCompany();
-    }
+    if (id) setReloadKey((k) => k + 1);
   };
 
   return {

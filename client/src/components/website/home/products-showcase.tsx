@@ -1,8 +1,8 @@
-import { Product } from "@/types";
+import { ProductPage } from "@/types";
 import { ProductsCarousel } from "./products-carousel";
 
 interface ProductsShowcaseProps {
-  productsPromise: Promise<{ content: Product[] }>;
+  productsPromise: Promise<ProductPage>;
 }
 
 export async function ProductsShowcase({
@@ -10,7 +10,7 @@ export async function ProductsShowcase({
 }: ProductsShowcaseProps) {
   const products = await productsPromise;
 
-  const bestSellerProducts = products.content.filter(
+  const bestSellerProducts = products.data.filter(
     (product) => product.isBestSeller,
   );
   return (

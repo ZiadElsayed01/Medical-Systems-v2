@@ -1,44 +1,36 @@
 "use server";
-import { About, CreateAboutRequest, UpdateAboutRequest } from "@/types";
+import { apiFetch } from "@/lib/api/client";
+import type { About, CreateAboutRequest, UpdateAboutRequest } from "@/types";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_API;
-
 export async function getAbout(): Promise<About[]> {
-  const payload = await fetch(`${API_URL}/about`, {
-    next: { revalidate: 86400 },
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  return await payload.json();
+  try {
+    return await apiFetch<About[]>("/about", {
+      next: { revalidate: 300 },
+    });
+  } catch (err) {
+    console.error("Fetch about error:", err);
+    return [];
+  }
 }
 
 export async function createAbout(aboutData: CreateAboutRequest) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
-  const payload = await fetch(`${API_URL}/about`, {
+
+  const created = await apiFetch<About>("/about", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: JSON.stringify(aboutData),
   });
 
-  if (!payload.ok) {
-    const error = await payload.text();
-    throw new Error(error);
-  }
-
-  revalidatePath("(website)");
+  revalidatePath("/(website)", "layout");
   revalidatePath("/about");
   revalidatePath("/contact");
   revalidatePath("/");
   revalidatePath("/dashboard/about");
-  return await payload.json();
+  return created;
 }
 
 export async function updateAbout({
@@ -50,24 +42,17 @@ export async function updateAbout({
 }) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
-  const payload = await fetch(`${API_URL}/about/${id}`, {
+
+  const updated = await apiFetch<About>(`/about/${id}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    token,
     body: JSON.stringify(aboutData),
   });
 
-  if (!payload.ok) {
-    const error = await payload.text();
-    throw new Error(error);
-  }
-
-  revalidatePath("(website)");
+  revalidatePath("/(website)", "layout");
   revalidatePath("/about");
   revalidatePath("/contact");
   revalidatePath("/");
   revalidatePath("/dashboard/about");
-  return await payload.json();
+  return updated;
 }

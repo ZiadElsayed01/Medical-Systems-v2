@@ -4,11 +4,7 @@ import {
 } from "@/components/dashboard/products";
 import { ProductCard } from "@/components/shared/product-card";
 import SectionHeader from "@/components/shared/section-header";
-import {
-  getProduct,
-  getProductFiles,
-  getAllProducts,
-} from "@/lib/product-actions";
+import { getProduct, getRelatedProducts } from "@/lib/product-actions";
 
 // Force dynamic rendering
 export const dynamic = "force-dynamic";
@@ -21,16 +17,10 @@ export default async function WebsiteProductDetailPage({
   params,
 }: WebsiteProductDetailPageProps) {
   const { id } = await params;
-  const product = await getProduct(id);
-
-  const [productFiles, allProducts] = await Promise.all([
-    getProductFiles(product.id),
-    getAllProducts(),
+  const [product, relevant] = await Promise.all([
+    getProduct(id),
+    getRelatedProducts(id, 6),
   ]);
-
-  const relevant = allProducts.content
-    .filter((p) => p.id !== product.id && p.companyName === product.companyName)
-    .slice(0, 6);
 
   return (
     <div className="max-w-full mx-4">
@@ -41,7 +31,7 @@ export default async function WebsiteProductDetailPage({
         backLabel="Back to Products"
       />
 
-      <ProductDetailLayout product={{ ...product, productFiles }} />
+      <ProductDetailLayout product={product} />
 
       {relevant.length > 0 && (
         <div className="px-0 py-12">

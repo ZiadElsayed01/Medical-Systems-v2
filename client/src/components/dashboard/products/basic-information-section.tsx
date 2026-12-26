@@ -14,7 +14,7 @@ import { ProductFormInput } from "@/lib/validation";
 
 interface BasicInformationSectionProps {
   form: UseFormReturn<ProductFormInput, unknown, ProductFormInput>;
-  companies: Array<{ id: number; name: string }>;
+  companies: Array<{ id: string; name: string }>;
 }
 
 export function BasicInformationSection({
@@ -61,14 +61,9 @@ export function BasicInformationSection({
             Company *
           </label>
           <Select
-            value={
-              watchedCompanyId && watchedCompanyId !== 0
-                ? watchedCompanyId.toString()
-                : undefined
-            }
+            value={watchedCompanyId || undefined}
             onValueChange={(value) => {
-              const companyId = parseInt(value) || 0;
-              setValue("companyId", companyId, { shouldValidate: true });
+              setValue("companyId", value, { shouldValidate: true });
             }}
           >
             <SelectTrigger
@@ -80,7 +75,7 @@ export function BasicInformationSection({
             </SelectTrigger>
             <SelectContent>
               {companies.map((company) => (
-                <SelectItem key={company.id} value={company.id.toString()}>
+                <SelectItem key={company.id} value={company.id}>
                   {company.name}
                 </SelectItem>
               ))}

@@ -26,14 +26,14 @@ export function ProductDetailHeader({
   const router = useRouter();
   const reduceMotion = useReducedMotion();
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?",
     );
     if (!confirmed) return;
 
     try {
-      await deleteProduct(id.toString());
+      await deleteProduct(id);
       toast.success("Product deleted successfully");
       router.push("/dashboard/products");
     } catch (error) {

@@ -1,20 +1,14 @@
-import { cookies } from "next/headers";
+import { getApiBaseUrl, UPLOAD_TIMEOUT_MS } from "@/lib/api/client";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
-const API_URL = process.env.NEXT_PUBLIC_BASE_API;
 
 /** Large multipart brochures: Node runtime, not Edge. */
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  if (!API_URL) {
-    return NextResponse.json(
-      { error: "Server misconfiguration: missing NEXT_PUBLIC_BASE_API" },
-      { status: 500 },
-    );
-  }
+  const apiUrl = getApiBaseUrl();
 
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
@@ -36,7 +30,7 @@ export async function POST(request: Request) {
   const name = incoming.get("name");
   const fileBlob = incoming.get("fileBlob");
 
-  if (productId == null || name == null) {
+  if (!productId || !name) {
     return NextResponse.json(
       { error: "productId and name are required" },
       { status: 400 },
@@ -56,31 +50,43 @@ export async function POST(request: Request) {
   outgoing.append(
     "fileBlob",
     fileBlob,
-    fileBlob instanceof File ? fileBlob.name : "file",
+    fileBlob instanceof File ? fileBlob.name : "file.pdf",
   );
 
-  const upstream = await fetch(`${API_URL}/product-files`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: outgoing,
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
 
-  if (!upstream.ok) {
-    const errText = await upstream.text();
-    return NextResponse.json(
-      { error: errText || "Upstream upload failed" },
-      { status: upstream.status },
-    );
+  try {
+    const upstream = await fetch(`${apiUrl}/product-files`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: outgoing,
+      signal: controller.signal,
+    });
+
+    const bodyText = await upstream.text();
+    if (!upstream.ok) {
+      let message = bodyText || "Upstream upload failed";
+      try {
+        const errJson = JSON.parse(bodyText) as { message?: string };
+        if (errJson.message) message = errJson.message;
+      } catch {
+        /* keep text */
+      }
+      return NextResponse.json({ error: message }, { status: upstream.status });
+    }
+
+    const parsed = JSON.parse(bodyText) as { data?: unknown };
+    const pid = String(productId).trim();
+    if (pid) {
+      revalidatePath("/dashboard/products", "layout");
+      revalidatePath(`/dashboard/products/${pid}`, "page");
+    }
+
+    return NextResponse.json(parsed.data ?? parsed);
+  } finally {
+    clearTimeout(timer);
   }
-
-  const data = await upstream.json();
-  const pid = Number.parseInt(String(productId), 10);
-  if (!Number.isNaN(pid)) {
-    revalidatePath("/dashboard/products", "layout");
-    revalidatePath(`/dashboard/products/${pid}`, "page");
-  }
-
-  return NextResponse.json(data);
 }
