@@ -6,6 +6,7 @@ import { globalErrorHandler, notFoundHandler } from "./middlewares/error.middlew
 import { requestIdMiddleware } from "./middlewares/request-id.middleware";
 import { applySecurityMiddlewares } from "./middlewares/security.middleware";
 import { requestTimeoutMiddleware } from "./middlewares/timeout.middleware";
+import { apiV1Routes } from "./routes";
 import { storageService } from "./services/storage";
 import { sendSuccess } from "./utils/api-response";
 
@@ -59,6 +60,8 @@ export function createApp(): Express {
       db.connected ? 200 : 503,
     );
   });
+
+  app.use("/api/v1", apiV1Routes);
 
   app.use(notFoundHandler);
   app.use(globalErrorHandler);
