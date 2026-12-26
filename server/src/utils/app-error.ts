@@ -1,0 +1,68 @@
+import type { ApiErrorCode } from "../types/contracts";
+
+export class AppError extends Error {
+  public readonly statusCode: number;
+  public readonly code: ApiErrorCode;
+  public readonly details?: Record<string, string[] | string>;
+  public readonly isOperational: boolean;
+
+  constructor(
+    message: string,
+    statusCode: number,
+    code: ApiErrorCode,
+    details?: Record<string, string[] | string>,
+  ) {
+    super(message);
+    this.name = this.constructor.name;
+    this.statusCode = statusCode;
+    this.code = code;
+    this.details = details;
+    this.isOperational = true;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+export class BadRequestError extends AppError {
+  constructor(message = "Bad request", details?: Record<string, string[] | string>) {
+    super(message, 400, "BAD_REQUEST", details);
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(
+    message = "Validation failed",
+    details?: Record<string, string[] | string>,
+  ) {
+    super(message, 400, "VALIDATION_ERROR", details);
+  }
+}
+
+export class UnauthorizedError extends AppError {
+  constructor(message = "Authentication required") {
+    super(message, 401, "UNAUTHORIZED");
+  }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = "You do not have permission to perform this action") {
+    super(message, 403, "FORBIDDEN");
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(message = "Resource not found") {
+    super(message, 404, "NOT_FOUND");
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message = "Resource already exists") {
+    super(message, 409, "CONFLICT");
+  }
+}
+
+export class TimeoutError extends AppError {
+  constructor(message = "Request timed out") {
+    super(message, 408, "REQUEST_TIMEOUT");
+  }
+}
