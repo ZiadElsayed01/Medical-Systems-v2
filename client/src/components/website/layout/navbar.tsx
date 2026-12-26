@@ -3,27 +3,30 @@ import { Cup } from "@/components/shared/cup";
 import HoverNavbar from "@/components/shared/hover-navbar";
 import { Rail } from "@/components/shared/rail";
 import { Button } from "@/components/ui/button";
+import { NavbarSearch } from "@/components/website/layout/navbar-search";
 import { links } from "@/constants/navigation-links";
 import { cn } from "@/lib/utils";
 import { Menu, Search, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const router = useRouter();
+  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
+    setIsMobileSearchOpen(false);
+    setIsMenuOpen((prev) => !prev);
   };
 
-  const handleSearchClick = () => {
-    router.push("/products?focus=true");
+  const toggleMobileSearch = () => {
+    setIsMenuOpen(false);
+    setIsMobileSearchOpen((prev) => !prev);
   };
 
   const isActive = (href: string) =>
@@ -43,15 +46,7 @@ export default function Navbar() {
         <nav className="grid h-20 grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]">
           {/* Search - left */}
           <div className="hidden lg:block">
-            <Button
-              onClick={handleSearchClick}
-              variant="outline"
-              size="lg"
-              className="w-72 justify-start font-normal text-muted-foreground hover:border-primary"
-            >
-              <Search className="size-5" />
-              Search products...
-            </Button>
+            <NavbarSearch />
           </div>
 
           {/* Logo - centered */}
@@ -92,12 +87,17 @@ export default function Navbar() {
           {/* Mobile search and menu buttons */}
           <div className="flex items-center gap-2 justify-self-end lg:hidden">
             <Button
-              onClick={handleSearchClick}
+              onClick={toggleMobileSearch}
               variant="ghost"
               size="icon-lg"
               aria-label="Search products"
+              aria-expanded={isMobileSearchOpen}
             >
-              <Search className="size-5" />
+              {isMobileSearchOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Search className="size-5" />
+              )}
             </Button>
             <Button
               onClick={toggleMenu}
@@ -114,6 +114,24 @@ export default function Navbar() {
             </Button>
           </div>
         </nav>
+
+        <AnimatePresence initial={false}>
+          {isMobileSearchOpen && (
+            <motion.div
+              className="border-t py-3 lg:hidden"
+              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: reduceMotion ? 0 : 0.18 }}
+            >
+              <NavbarSearch
+                className="w-full"
+                autoFocus
+                onSelect={() => setIsMobileSearchOpen(false)}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence initial={false}>
           {isMenuOpen && (
