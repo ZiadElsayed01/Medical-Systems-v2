@@ -38,7 +38,7 @@ export function CompaniesCarousel({
             key={i}
             className={`pl-2 basis-full md:basis-1/5 ${banner ? "h-20" : ""}`}
           >
-            <Link href={"/products?company=" + company.name}>
+            <Link href={"/products?company=" + encodeURIComponent(company.name)}>
               {reduceMotion ? (
                 <div
                   className={`relative flex ${banner ? "h-20" : ""} items-center justify-center`}

@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import ContactSkeleton from "@/components/website/contact/skeletons/contact-skeleton";
 import MapSection from "@/components/website/contact/map-section";
 
+export const dynamic = "force-dynamic";
+
 export default async function Contact() {
   const contactInfoPromise = getContact();
 

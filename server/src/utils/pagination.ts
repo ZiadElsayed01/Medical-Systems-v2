@@ -48,6 +48,11 @@ export function parsePagination(
     sort.createdAt = -1;
   }
 
+  // Always include deterministic _id tiebreaker so pagination never duplicates rows with equal timestamps
+  if (!("_id" in sort)) {
+    sort._id = -1;
+  }
+
   return { page, limit, skip, sort };
 }
 
