@@ -2,14 +2,21 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Check, RotateCcw } from "lucide-react";
 import { ProductCard } from "@/components/shared/product-card";
 import { ProductsPageLayout } from "@/components/website/products/products-page-layout";
 import { ProductsPagination } from "@/components/website/products/products-pagination";
 import { buildProductsHref } from "@/components/website/products/products-routing";
 import { ProductsSearchBar } from "@/components/website/products/products-search-bar";
 import { ProductsGridSkeleton } from "@/components/website/products/skeletons/products-grid-skeleton";
+import { cn } from "@/lib/utils";
 import { Product, Company } from "@/types";
+import {
+  Building2,
+  Check,
+  LayoutGrid,
+  RotateCcw,
+} from "lucide-react";
+import Image from "next/image";
 
 interface ProductsClientProps {
   initialProducts: Product[];
@@ -116,26 +123,29 @@ function CompanyFilterContent({
   activeCompany?: string;
   onCompanyChange: (company: string) => void;
 }) {
-  const hasFilter = Boolean(activeCompany);
+  const options = [
+    { id: "all", name: "All companies", value: "", logo: "" },
+    ...companies.map((company) => ({
+      id: company.id,
+      name: company.name,
+      value: company.name,
+      logo: (company.logoUrl as string) || "",
+    })),
+  ];
 
   return (
-    <aside className="h-fit overflow-hidden rounded-2xl border border-border bg-white shadow-xs lg:sticky lg:top-24">
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Building2 className="size-4" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold leading-tight text-foreground">
-              Filter by company
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {companies.length} partners
-            </p>
-          </div>
+    // Vertical list beside the products on desktop, one swipeable row on mobile
+    <div className="lg:sticky lg:top-24 lg:overflow-hidden lg:rounded-xl lg:border lg:bg-white">
+      <div className="mb-3 flex items-center justify-between gap-2 lg:mb-0 lg:border-b lg:px-4 lg:py-3">
+        <div>
+          <h2 className="text-lg font-semibold leading-tight">
+            Filter by company
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {companies.length} partners
+          </p>
         </div>
-
-        {hasFilter && (
+        {activeCompany && (
           <button
             type="button"
             onClick={() => onCompanyChange("")}
@@ -147,45 +157,42 @@ function CompanyFilterContent({
           </button>
         )}
       </div>
-
-      <div className="scrollbar-none flex max-h-72 flex-col gap-1 overflow-y-auto scroll-smooth p-2.5 lg:max-h-[calc(100vh-14rem)]">
-        <button
-          type="button"
-          onClick={() => onCompanyChange("")}
-          className={`flex w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
-            activeCompany === ""
-              ? "bg-primary text-white shadow-xs"
-              : "text-foreground/85 hover:bg-accent hover:text-primary"
-          }`}
-        >
-          <span>All companies</span>
-          {activeCompany === "" && (
-            <Check className="size-4 shrink-0" aria-hidden="true" />
-          )}
-        </button>
-
-        {companies.map((company) => {
-          const isActive = company.name === activeCompany;
+      <div className="scrollbar-none flex gap-2 overflow-x-auto pb-2 lg:max-h-[calc(100vh-14rem)] lg:flex-col lg:gap-1 lg:overflow-y-auto lg:p-2">
+        {options.map(({ id, name, value, logo }) => {
+          const isActive = value === (activeCompany ?? "");
+          const Fallback = value ? Building2 : LayoutGrid;
           return (
             <button
+              key={id}
               type="button"
-              key={company.id}
-              onClick={() => onCompanyChange(company.name)}
-              className={`flex w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-all ${
+              onClick={() => onCompanyChange(value)}
+              aria-pressed={isActive}
+              className={cn(
+                "flex shrink-0 cursor-pointer items-center gap-3 whitespace-nowrap rounded-full border py-1.5 pl-1.5 pr-4 text-left text-[15px] font-medium transition-colors lg:w-full lg:whitespace-normal lg:rounded-lg lg:border-transparent lg:p-2",
                 isActive
-                  ? "bg-primary text-white shadow-xs"
-                  : "text-foreground/85 hover:bg-accent hover:text-primary"
-              }`}
-              title={company.name}
-            >
-              <span className="truncate">{company.name}</span>
-              {isActive && (
-                <Check className="size-4 shrink-0" aria-hidden="true" />
+                  ? "border-primary bg-accent text-primary"
+                  : "hover:bg-accent hover:text-primary",
               )}
+            >
+              <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border bg-white lg:rounded-md">
+                {logo ? (
+                  <Image
+                    src={logo}
+                    alt=""
+                    fill
+                    sizes="36px"
+                    className="object-contain"
+                  />
+                ) : (
+                  <Fallback className="size-4" strokeWidth={1.75} />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 leading-snug">{name}</span>
+              {isActive && <Check className="hidden size-4 shrink-0 lg:block" />}
             </button>
           );
         })}
       </div>
-    </aside>
+    </div>
   );
 }
