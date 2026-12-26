@@ -22,21 +22,21 @@ export default function GlobalError({ error }: Props) {
           ease: [0.22, 1, 0.36, 1],
         }}
       >
-        <Card className="w-full border border-border/50 bg-transparent shadow-none">
+        <Card className="w-full border-0 bg-transparent">
           <CardContent className="p-8 text-center space-y-6">
             {/* 404 Image */}
-            <div className="flex justify-center w-6xl">
+            <div className="flex w-full justify-center">
               <Image
                 src="/404.jpg"
                 alt="Error illustration"
                 width={500}
                 height={500}
-                className="opacity-90 object-contain"
+                className="h-auto w-full max-w-md object-contain"
               />
             </div>
 
             {/* Title */}
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-3xl font-bold">
               Something went wrong
             </h1>
 
@@ -47,12 +47,12 @@ export default function GlobalError({ error }: Props) {
                 : "An unexpected error occurred. Please try again."}
             </p>
 
-            <Button onClick={() => (window.location.href = "/")}>
+            <Button size="lg" onClick={() => (window.location.href = "/")}>
               Go Home
             </Button>
 
             {/* Footer */}
-            <p className="text-md text-gray-700">
+            <p className="text-sm text-muted-foreground">
               If this issue persists, contact support.
             </p>
           </CardContent>

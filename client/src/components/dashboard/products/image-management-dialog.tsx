@@ -142,19 +142,19 @@ export function ImageManagementDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto mx-auto">
+      <DialogContent className="mx-auto max-h-[80vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Manage Product Images</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Upload Section */}
-          <div className="border-2 border-dashed border-primary rounded-md p-6">
+          <div className="rounded-xl border-2 border-dashed border-input bg-muted p-6">
             <div className="text-center">
               <Upload className="mx-auto h-12 w-12 text-primary" />
               <div className="mt-4">
                 <label htmlFor="file-upload" className="cursor-pointer">
-                  <span className="mt-2 block text-sm font-medium text-gray-900">
+                  <span className="mt-2 block text-sm font-medium text-foreground">
                     Upload new image
                   </span>
                   <Input
@@ -170,13 +170,13 @@ export function ImageManagementDialog({
                     type="button"
                     variant="outline"
                     disabled={isUploading}
-                    className="mt-2 border-primary"
+                    className="mt-2"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {isUploading ? "Uploading..." : "Choose File"}
                   </Button>
                 </label>
-                <p className="mt-2 text-xs text-gray-500">
+                <p className="mt-2 text-xs text-muted-foreground">
                   PNG, JPG, up to 1MB
                 </p>
               </div>
@@ -191,7 +191,7 @@ export function ImageManagementDialog({
                 {images.map((image) => (
                   <Card
                     key={image.id}
-                    className="relative group p-0 border-none"
+                    className="group relative p-0"
                   >
                     <CardContent className="p-0">
                       <div className="aspect-square relative overflow-hidden rounded-md">
@@ -221,10 +221,10 @@ export function ImageManagementDialog({
           ) : (
             <div className="text-center py-8">
               <ImageIcon className="mx-auto h-12 w-12 text-primary" />
-              <h3 className="mt-2 text-sm font-medium text-gray-900">
+              <h3 className="mt-2 text-sm font-medium text-foreground">
                 No images
               </h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Get started by uploading a product image.
               </p>
             </div>

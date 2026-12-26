@@ -33,15 +33,15 @@ export function ProductsPagination({
   const pages = getPages(safeCurrent, totalPages);
 
   return (
-    <nav className="flex items-center justify-center gap-2 mt-8">
+    <nav className="flex items-center justify-center gap-2 mt-10">
       <Link
         href={buildProductsHref({ company, page: safeCurrent - 1, q })}
         aria-disabled={safeCurrent <= 1}
         className={[
-          "px-3 py-2 text-sm border rounded-md",
+          "grid h-10 place-items-center rounded-lg border px-4 text-sm font-medium",
           safeCurrent <= 1
-            ? "pointer-events-none opacity-50 border-slate-200"
-            : "hover:bg-slate-50 border-slate-200",
+            ? "pointer-events-none opacity-50"
+            : "hover:border-primary hover:text-primary",
         ].join(" ")}
       >
         Prev
@@ -53,14 +53,14 @@ export function ProductsPagination({
 
         return (
           <span key={p} className="flex items-center gap-2">
-            {showDots && <span className="px-2 text-slate-500">…</span>}
+            {showDots && <span className="px-2 text-muted-foreground">…</span>}
             <Link
               href={buildProductsHref({ company, page: p, q })}
               className={[
-                "w-10 h-10 grid place-items-center text-sm border rounded-md",
+                "grid size-10 place-items-center rounded-lg border text-sm font-medium",
                 p === safeCurrent
-                  ? "bg-primary text-white border-primary"
-                  : "hover:bg-slate-50 border-slate-200",
+                  ? "border-primary bg-primary text-white"
+                  : "hover:border-primary hover:text-primary",
               ].join(" ")}
             >
               {p}
@@ -73,10 +73,10 @@ export function ProductsPagination({
         href={buildProductsHref({ company, page: safeCurrent + 1, q })}
         aria-disabled={safeCurrent >= totalPages}
         className={[
-          "px-3 py-2 text-sm border rounded-md",
+          "grid h-10 place-items-center rounded-lg border px-4 text-sm font-medium",
           safeCurrent >= totalPages
-            ? "pointer-events-none opacity-50 border-slate-200"
-            : "hover:bg-slate-50 border-slate-200",
+            ? "pointer-events-none opacity-50"
+            : "hover:border-primary hover:text-primary",
         ].join(" ")}
       >
         Next

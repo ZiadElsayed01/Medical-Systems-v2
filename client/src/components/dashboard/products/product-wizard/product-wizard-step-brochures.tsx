@@ -24,8 +24,8 @@ export function ProductWizardStepBrochures({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-slate-800">Brochures (PDF)</h3>
-        <p className="text-sm text-slate-600">
+        <h3 className="text-lg font-semibold">Brochures (PDF)</h3>
+        <p className="text-sm text-muted-foreground">
           Upload one or more brochures as PDF files (50MB each max)
         </p>
       </div>
@@ -41,9 +41,9 @@ export function ProductWizardStepBrochures({
       />
 
       {pdfFiles.length > 0 && (
-        <div className="border border-slate-200 bg-white p-3">
+        <div className="rounded-xl border bg-white p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-sm font-medium text-slate-700">
+            <div className="text-sm font-medium text-foreground">
               Selected brochures ({pdfFiles.length})
             </div>
             <Button
@@ -58,7 +58,7 @@ export function ProductWizardStepBrochures({
             {pdfFiles.map((f) => (
               <li
                 key={`${f.name}-${f.size}-${f.lastModified}`}
-                className="flex items-center justify-between gap-3 text-sm text-slate-600"
+                className="flex items-center justify-between gap-3 text-sm text-muted-foreground"
               >
                 <span className="line-clamp-1">{f.name}</span>
                 <Button
@@ -87,15 +87,15 @@ export function ProductWizardStepBrochures({
       )}
 
       {existingPdfFiles.length > 0 && productIdForEdit && (
-        <div className="border border-slate-200 bg-white p-3">
-          <div className="text-sm font-medium text-slate-700">
+        <div className="rounded-xl border bg-white p-4">
+          <div className="text-sm font-medium text-foreground">
             Existing brochures ({existingPdfFiles.length})
           </div>
           <ul className="mt-2 space-y-1">
             {existingPdfFiles.map((f) => (
               <li
                 key={f.id}
-                className="flex items-center justify-between gap-3 text-sm text-slate-600"
+                className="flex items-center justify-between gap-3 text-sm text-muted-foreground"
               >
                 <span className="line-clamp-1">{f.name}</span>
                 <Button

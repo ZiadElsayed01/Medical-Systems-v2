@@ -1,40 +1,19 @@
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProductsCarouselSkeleton() {
   return (
-    <Carousel className="w-full">
-      <CarouselContent className="mx-auto px-12">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <CarouselItem
-            key={index}
-            className="basis-full md:basis-1/2 lg:basis-1/4"
-          >
-            <Card className="overflow-hidden h-96 border-0 mx-1 gap-0 mb-5 p-0">
-              {/* Image Skeleton */}
-              <div className="relative aspect-square overflow-hidden">
-                <Skeleton className="w-full h-full" />
-              </div>
-
-              <CardContent className="py-4 flex flex-col gap-2">
-                {/* Title */}
-                <Skeleton className="h-6 w-3/4" />
-
-                {/* quickOverview */}
-                <Skeleton className="h-5 w-full" />
-
-                {/* description */}
-                <Skeleton className="h-5 w-5/6" />
-              </CardContent>
-            </Card>
-          </CarouselItem>
-        ))}
-      </CarouselContent>
-    </Carousel>
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <Card key={index} className="gap-0 p-0">
+          <Skeleton className="aspect-4/3 rounded-none" />
+          <div className="flex flex-col gap-2 p-4">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="mt-2 h-11 w-full" />
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 }

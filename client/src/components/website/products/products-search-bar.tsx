@@ -59,7 +59,7 @@ export function ProductsSearchBar({
     >
       <div className="relative flex-1">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <Input
@@ -75,7 +75,7 @@ export function ProductsSearchBar({
             }
           }}
           placeholder="Search by product name…"
-          className="h-11 pl-10 pr-10"
+          className="pl-10 pr-10"
           autoComplete="off"
         />
         {value ? (
@@ -85,14 +85,14 @@ export function ProductsSearchBar({
               setValue("");
               apply("");
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 cursor-pointer text-muted-foreground hover:bg-accent hover:text-foreground"
             aria-label="Clear search"
           >
             <X className="h-4 w-4" />
           </button>
         ) : null}
       </div>
-      <Button type="submit" className="h-11 shrink-0 sm:w-auto">
+      <Button type="submit" size="lg" className="shrink-0 sm:w-auto">
         Search
       </Button>
     </form>

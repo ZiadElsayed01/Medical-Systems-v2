@@ -8,7 +8,15 @@ import { ProductsPagination } from "@/components/website/products/products-pagin
 import { buildProductsHref } from "@/components/website/products/products-routing";
 import { ProductsSearchBar } from "@/components/website/products/products-search-bar";
 import { ProductsGridSkeleton } from "@/components/website/products/skeletons/products-grid-skeleton";
+import { cn } from "@/lib/utils";
 import { Product, Company } from "@/types";
+import {
+  Building2,
+  Check,
+  LayoutGrid,
+  RotateCcw,
+} from "lucide-react";
+import Image from "next/image";
 
 interface ProductsClientProps {
   initialProducts: Product[];
@@ -48,7 +56,7 @@ export function ProductsClient({
 
   if (initialProducts.length === 0 && !selectedCompany && !qLower) {
     return (
-      <div className="flex items-center justify-center h-screen text-gray-800 text-3xl">
+      <div className="flex min-h-[60vh] items-center justify-center text-3xl font-semibold">
         No Products Found
       </div>
     );
@@ -65,7 +73,7 @@ export function ProductsClient({
       }
     >
       <div>
-        <h1 className="mb-4 text-4xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+        <h1 className="mb-6 text-4xl font-bold">
           Products
         </h1>
         <ProductsSearchBar
@@ -74,7 +82,7 @@ export function ProductsClient({
           shouldFocus={shouldFocus}
         />
         {selectedCompany && (
-          <p className="text-sm text-slate-600 mb-4">
+          <p className="mb-4 text-sm text-muted-foreground">
             Showing products for{" "}
             <span className="font-medium">{selectedCompany}</span>
           </p>
@@ -82,8 +90,8 @@ export function ProductsClient({
         {isPending ? (
           <ProductsGridSkeleton />
         ) : initialProducts.length === 0 ? (
-          <div className="border border-slate-200 bg-white p-6">
-            <p className="text-slate-600">
+          <div className="rounded-xl border p-10 text-center">
+            <p className="text-muted-foreground">
               {qLower ? "No products match that name." : "No products found."}
             </p>
           </div>
@@ -115,37 +123,72 @@ function CompanyFilterContent({
   activeCompany?: string;
   onCompanyChange: (company: string) => void;
 }) {
-  return (
-    <div className="bg-white p-4 h-fit border rounded-lg">
-      <h2 className="text-xl uppercase font-semibold text-slate-700 mb-4">
-        Filter by company
-      </h2>
-      <div className="flex flex-col gap-1 max-h-64 overflow-y-auto pr-1 scroll-smooth">
-        <button
-          onClick={() => onCompanyChange("")}
-          className={`w-full cursor-pointer shrink-0 px-3 py-2 text-sm border rounded-md transition-colors text-left ${
-            activeCompany === ""
-              ? "bg-primary text-white border-primary"
-              : "bg-white hover:bg-slate-50 border-slate-200"
-          }`}
-        >
-          All companies
-        </button>
+  const options = [
+    { id: "all", name: "All companies", value: "", logo: "" },
+    ...companies.map((company) => ({
+      id: company.id,
+      name: company.name,
+      value: company.name,
+      logo: (company.logoUrl as string) || "",
+    })),
+  ];
 
-        {companies.map((company) => {
-          const isActive = company.name === activeCompany;
+  return (
+    // Vertical list beside the products on desktop, one swipeable row on mobile
+    <div className="lg:sticky lg:top-24 lg:overflow-hidden lg:rounded-xl lg:border lg:bg-white">
+      <div className="mb-3 flex items-center justify-between gap-2 lg:mb-0 lg:border-b lg:px-4 lg:py-3">
+        <div>
+          <h2 className="text-lg font-semibold leading-tight">
+            Filter by company
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {companies.length} partners
+          </p>
+        </div>
+        {activeCompany && (
+          <button
+            type="button"
+            onClick={() => onCompanyChange("")}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+            title="Reset filter"
+          >
+            <RotateCcw className="size-3" />
+            Reset
+          </button>
+        )}
+      </div>
+      <div className="scrollbar-none flex gap-2 overflow-x-auto pb-2 lg:max-h-[calc(100vh-14rem)] lg:flex-col lg:gap-1 lg:overflow-y-auto lg:p-2">
+        {options.map(({ id, name, value, logo }) => {
+          const isActive = value === (activeCompany ?? "");
+          const Fallback = value ? Building2 : LayoutGrid;
           return (
             <button
-              key={company.id}
-              onClick={() => onCompanyChange(company.name)}
-              className={`w-full cursor-pointer shrink-0 px-3 py-2 text-sm border rounded-md transition-colors line-clamp-1 text-left ${
+              key={id}
+              type="button"
+              onClick={() => onCompanyChange(value)}
+              aria-pressed={isActive}
+              className={cn(
+                "flex shrink-0 cursor-pointer items-center gap-3 whitespace-nowrap rounded-full border py-1.5 pl-1.5 pr-4 text-left text-[15px] font-medium transition-colors lg:w-full lg:whitespace-normal lg:rounded-lg lg:border-transparent lg:p-2",
                 isActive
-                  ? "bg-primary text-white border-primary"
-                  : "bg-white hover:bg-slate-50 border-slate-200"
-              }`}
-              title={company.name}
+                  ? "border-primary bg-accent text-primary"
+                  : "hover:bg-accent hover:text-primary",
+              )}
             >
-              {company.name}
+              <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border bg-white lg:rounded-md">
+                {logo ? (
+                  <Image
+                    src={logo}
+                    alt=""
+                    fill
+                    sizes="36px"
+                    className="object-contain"
+                  />
+                ) : (
+                  <Fallback className="size-4" strokeWidth={1.75} />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 leading-snug">{name}</span>
+              {isActive && <Check className="hidden size-4 shrink-0 lg:block" />}
             </button>
           );
         })}

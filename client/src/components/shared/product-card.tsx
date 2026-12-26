@@ -1,60 +1,49 @@
-"use client";
-
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Product } from "@/types";
 import { Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const reduceMotion = useReducedMotion();
+  const image = product.moreViews[0]?.imageUrl ?? product.specificationImageUrl;
 
   return (
-    <motion.div
-      whileHover={reduceMotion ? undefined : { y: -6 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <Card className="overflow-hidden h-96 mx-1 gap-0 mb-5 p-0">
-        <div className="relative aspect-square overflow-hidden">
+    <Card className="h-full gap-0 p-0 transition-colors hover:border-primary">
+      <div className="relative aspect-4/3 bg-white">
+        {image && (
           <Image
-            src={product.moreViews[0]?.imageUrl}
-            alt={`${product.name}`}
+            src={image}
+            alt={product.name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-            className="object-contain hover:scale-105 transition-transform duration-300"
+            className="object-contain"
           />
-        </div>
-        <CardContent className="py-4 flex flex-col gap-1">
-          <h3 className="font-semibold text-2xl line-clamp-1">{product.name}</h3>
-          <p className="text-xl text-gray-700 line-clamp-1">
-            {product.quickOverview}
-          </p>
-          <p className="text-lg text-muted-foreground line-clamp-1">
-            {product.description}
-          </p>
-
-          <div className="flex items-center gap-2 mt-2">
-            <Link
-              href={`/products/${product.id}`}
-              className="text-md bg-primary text-white px-4 py-2 rounded-md w-fit"
-            >
-              View Details
-            </Link>
-
-            {product.isBestSeller && (
-              <span className="px-4 py-2 inline-flex items-center gap-2 rounded-md text-sm font-medium bg-amber-100 text-amber-900 border border-amber-200">
-                <Star className="h-4 w-4" />
-                Best Seller
-              </span>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
+        )}
+        {product.isBestSeller && (
+          <Badge
+            variant="outline"
+            className="absolute left-3 top-3 gap-1 border-amber-200 bg-amber-100 text-amber-900"
+          >
+            <Star className="size-3" />
+            Best Seller
+          </Badge>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="line-clamp-1 text-xl font-semibold">{product.name}</h3>
+        <p className="line-clamp-2 min-h-11 text-[15px] leading-[22px] text-muted-foreground">
+          {product.quickOverview}
+        </p>
+        <Button asChild size="lg" className="mt-2 w-full">
+          <Link href={`/products/${product.id}`}>View Details</Link>
+        </Button>
+      </div>
+    </Card>
   );
 }

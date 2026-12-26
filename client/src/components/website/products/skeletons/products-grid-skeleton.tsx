@@ -1,25 +1,16 @@
-import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProductsGridSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {Array.from({ length: 8 }).map((_, i) => (
-        <Card
-          key={i}
-          className="overflow-hidden h-full mx-1 gap-0 mb-5 p-0"
-        >
-          <Skeleton className="aspect-square w-full" />
-
-          <div className="p-4 flex flex-col gap-2">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <Card key={i} className="h-full gap-0 p-0">
+          <Skeleton className="aspect-4/3 rounded-none" />
+          <div className="flex flex-col gap-2 p-4">
             <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-5 w-full" />
-            <Skeleton className="h-5 w-5/6" />
-
-            <div className="flex gap-2 mt-3">
-              <Skeleton className="h-9 w-28 rounded-md" />
-              <Skeleton className="h-9 w-28 rounded-md" />
-            </div>
+            <Skeleton className="h-11 w-full" />
+            <Skeleton className="mt-2 h-11 w-full" />
           </div>
         </Card>
       ))}

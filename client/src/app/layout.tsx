@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { Roboto_Condensed } from "next/font/google";
+import { Roboto, Roboto_Condensed } from "next/font/google";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import "./globals.css";
+
+const roboto = Roboto({
+  subsets: ["latin"],
+});
 
 const robotoCondensed = Roboto_Condensed({
   variable: "--font-roboto-condensed",
@@ -20,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${robotoCondensed.className} antialiased`}>
+    <html lang="en" className={robotoCondensed.variable}>
+      <body className={`${roboto.className} antialiased`}>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

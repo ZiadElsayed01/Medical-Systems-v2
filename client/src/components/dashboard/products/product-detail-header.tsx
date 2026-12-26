@@ -43,7 +43,7 @@ export function ProductDetailHeader({
   };
 
   return (
-    <div className="p-6 px-4">
+    <div>
       {/* Back Button */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
@@ -51,9 +51,9 @@ export function ProductDetailHeader({
             <Button
               variant="outline"
               size="sm"
-              className="rounded-md border-slate-200 bg-white/80 backdrop-blur-sm hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 shadow-sm"
+              className="hover:border-primary"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft />
               {backLabel}
             </Button>
           </Link>
@@ -69,17 +69,17 @@ export function ProductDetailHeader({
           ease: [0.22, 1, 0.36, 1],
         }}
       >
-        <Card className="p-4 md:p-8">
+        <Card className="p-5 md:p-8">
           <div className="flex items-start flex-col lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-3">
-              <h1 className="text-2xl md:text-4xl font-bold bg-linear-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold md:text-4xl">
                 {product.name}
               </h1>
-              <p className="text-lg text-slate-600 font-medium">
+              <p className="text-lg text-muted-foreground">
                 {product.quickOverview}
               </p>
               <div className="flex items-center gap-4">
-                <span className="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                <span className="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium border bg-accent text-primary">
                   {product.companyName}
                 </span>
                 {product.isBestSeller && (
@@ -97,17 +97,18 @@ export function ProductDetailHeader({
                   href={`/dashboard/products/${product.id}/edit`}
                   className="flex-1"
                 >
-                  <Button className="w-full bg-primary/90 hover:bg-primary text-white">
-                    <Edit className="h-4 w-4 mr-2" />
+                  <Button size="lg" className="w-full">
+                    <Edit />
                     Edit Product
                   </Button>
                 </Link>
                 <Button
                   variant="destructive"
+                  size="lg"
                   onClick={() => void handleDelete(product.id)}
                   className="flex-1"
                 >
-                  <Trash2 className="h-4 w-4 mr-2" />
+                  <Trash2 />
                   Delete Product
                 </Button>
               </div>

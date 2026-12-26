@@ -13,11 +13,5 @@ export async function ProductsShowcase({
   const bestSellerProducts = products.data.filter(
     (product) => product.isBestSeller,
   );
-  return (
-    <section>
-      <div className="px-5 md:px-20">
-        <ProductsCarousel products={bestSellerProducts} />
-      </div>
-    </section>
-  );
+  return <ProductsCarousel products={bestSellerProducts} />;
 }

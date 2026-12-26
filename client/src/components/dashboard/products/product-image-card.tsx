@@ -32,10 +32,10 @@ export function ProductImageCard({ product }: ProductImageCardProps) {
 
   if (images.length === 0) {
     return (
-      <Card className="rounded-md gap-0 p-0 shadow-lg border-primary overflow-hidden bg-white">
+      <Card className="gap-0 p-0 lg:sticky lg:top-24">
         <CardContent className="p-4">
-          <div className="relative aspect-square rounded-md overflow-hidden bg-slate-100 flex items-center justify-center">
-            <p className="text-slate-500">No images available</p>
+          <div className="relative aspect-square overflow-hidden rounded-lg bg-muted flex items-center justify-center">
+            <p className="text-muted-foreground">No images available</p>
           </div>
         </CardContent>
       </Card>
@@ -43,11 +43,11 @@ export function ProductImageCard({ product }: ProductImageCardProps) {
   }
 
   return (
-    <Card className="rounded-md gap-0 p-0 shadow-lg border-primary overflow-hidden bg-white">
+    <Card className="gap-0 p-0 lg:sticky lg:top-24">
       <CardContent className="p-4">
         <div className="space-y-4">
           {/* Main Image Display */}
-          <div className="relative aspect-square rounded-md overflow-hidden bg-slate-100">
+          <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
             <Image
               src={images[currentIndex].imageUrl}
               alt={`${product.name} - Image ${currentIndex + 1}`}
@@ -62,7 +62,7 @@ export function ProductImageCard({ product }: ProductImageCardProps) {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white"
                   onClick={goToPrevious}
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -70,7 +70,7 @@ export function ProductImageCard({ product }: ProductImageCardProps) {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white"
                   onClick={goToNext}
                 >
                   <ChevronRight className="h-4 w-4" />
@@ -88,16 +88,16 @@ export function ProductImageCard({ product }: ProductImageCardProps) {
 
           {/* Thumbnail Navigation */}
           {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto p-2">
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {images.map((image, index) => (
                 <Button
                   key={image.id}
                   onClick={() => goToSlide(index)}
                   aria-label={`Go to image ${index + 1}`}
-                  className={`bg-white shrink-0 relative w-24 h-24 rounded-md overflow-hidden border-2 transition-all ${
+                  className={`relative size-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition-colors hover:bg-white ${
                     index === currentIndex
-                      ? "border-blue-500 scale-110"
-                      : "border-gray-300 hover:border-gray-400"
+                      ? "border-primary"
+                      : "border-border hover:border-input"
                   }`}
                 >
                   <Image

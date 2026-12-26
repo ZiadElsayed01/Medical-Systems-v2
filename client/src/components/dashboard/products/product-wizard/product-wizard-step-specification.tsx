@@ -20,10 +20,10 @@ export function ProductWizardStepSpecification({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-slate-800">
+        <h3 className="text-lg font-semibold">
           Specification Image
         </h3>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted-foreground">
           Upload an image for specifications (PNG/JPG), max 2MB
         </p>
       </div>
@@ -39,11 +39,11 @@ export function ProductWizardStepSpecification({
 
       {(specPreviewUrl || existingSpecSrc) && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="border border-slate-200 bg-white p-3">
-            <div className="mb-2 text-sm font-medium text-slate-700">
+          <div className="rounded-xl border bg-white p-4">
+            <div className="mb-2 text-sm font-medium text-foreground">
               Preview
             </div>
-            <div className="relative aspect-video w-full border border-slate-200 bg-slate-50">
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg border bg-muted">
               <Image
                 src={(specPreviewUrl || existingSpecSrc || "") as string}
                 alt="Specification preview"
@@ -53,11 +53,11 @@ export function ProductWizardStepSpecification({
               />
             </div>
           </div>
-          <div className="border border-slate-200 bg-white p-3">
-            <div className="mb-2 text-sm font-medium text-slate-700">
+          <div className="rounded-xl border bg-white p-4">
+            <div className="mb-2 text-sm font-medium text-foreground">
               Status
             </div>
-            <div className="space-y-2 text-sm text-slate-600">
+            <div className="space-y-2 text-sm text-muted-foreground">
               <div>
                 {specificationImage
                   ? `Selected: ${specificationImage.name}`

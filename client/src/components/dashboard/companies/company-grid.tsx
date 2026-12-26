@@ -8,8 +8,8 @@ interface CompanyGridProps {
 export function CompanyGrid({ companies }: CompanyGridProps) {
   if (companies.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">
+      <div className="rounded-xl border border-dashed border-input bg-white py-16 text-center">
+        <p className="text-lg text-muted-foreground">
           No Companies Found, Please Add One
         </p>
       </div>

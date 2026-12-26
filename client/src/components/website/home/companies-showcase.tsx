@@ -8,12 +8,8 @@ interface CompaniesShowcaseProps {
 
 export async function CompaniesShowcase({
   companiesPromise,
-  banner
+  banner,
 }: CompaniesShowcaseProps) {
   const companies = await companiesPromise;
-  return (
-    <section className={banner ? "py-0" : "py-24 relative"}>
-      <CompaniesCarousel companies={companies} banner={banner} />
-    </section>
-  );
+  return <CompaniesCarousel companies={companies} banner={banner} />;
 }

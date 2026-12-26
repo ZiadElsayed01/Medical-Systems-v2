@@ -25,16 +25,16 @@ export default function FallbackEmail({ formData }: FallbackEmailProps) {
   };
 
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-md p-6 text-center">
-      <Mail className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+    <div className="rounded-xl border bg-muted p-6 text-center">
+      <Mail className="mx-auto mb-4 size-12 text-primary" />
+      <h3 className="text-lg font-semibold text-foreground mb-2">
         Email Service Unavailable
       </h3>
-      <p className="text-gray-600 mb-4">
+      <p className="text-muted-foreground mb-4">
         Our email service is temporarily unavailable. You can send your message
         directly using your email client.
       </p>
-      <Button asChild className="bg-blue-600 hover:bg-blue-700">
+      <Button asChild size="lg">
         <a
           href={createMailtoLink()}
           className="flex items-center space-x-2"

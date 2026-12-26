@@ -16,19 +16,17 @@ export function PageHeader({
   addButtonText,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
       <div>
-        <h1 className="text-4xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          {title}
-        </h1>
-        <p className="text-gray-600 mt-1">{description}</p>
+        <h1 className="text-3xl font-bold md:text-4xl">{title}</h1>
+        <p className="mt-1 text-muted-foreground">{description}</p>
       </div>
-      <Link href={addButtonHref}>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          <Plus className="h-4 w-4 mr-2" />
+      <Button asChild size="lg">
+        <Link href={addButtonHref}>
+          <Plus />
           {addButtonText}
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </div>
   );
 }

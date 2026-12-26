@@ -6,75 +6,79 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { dashboardLinks } from "@/constants/navigation-links";
-import { Building2, Home, Info, Package, Send } from "lucide-react";
+import {
+  Building2,
+  Info,
+  LayoutDashboard,
+  Package,
+  Phone,
+  type LucideIcon,
+} from "lucide-react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+
+const icons: Record<string, LucideIcon> = {
+  Home: LayoutDashboard,
+  Products: Package,
+  Companies: Building2,
+  Contact: Phone,
+  About: Info,
+};
 
 export default function SideBar() {
   const reduceMotion = useReducedMotion();
-  const getIcon = (label: string) => {
-    switch (label) {
-      case "Home":
-        return <Home className="w-5 h-5" />;
-      case "Products":
-        return <Package className="w-5 h-5" />;
-      case "Companies":
-        return <Building2 className="w-5 h-5" />;
-      case "About":
-        return <Info className="w-5 h-5" />;
-      case "Contact":
-        return <Send className="w-5 h-5" />;
-      default:
-        return <Home className="w-5 h-5" />;
-    }
-  };
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
+  const isActive = (href: string) =>
+    href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Sidebar className="border-r border-primary bg-linear-to-b from-slate-50 to-white shadow-lg">
+    <Sidebar collapsible="icon">
       <motion.div
-        className="border-b border-primary"
+        className="flex h-16 shrink-0 items-center justify-center border-b px-2"
         initial={reduceMotion ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduceMotion ? 0 : 0.35 }}
       >
         <Image
           src="/logo.png"
-          alt="Logo"
-          width={100}
-          height={100}
-          className="mx-auto my-4 object-contain w-auto h-auto"
+          alt="Medical Systems Logo"
+          width={183}
+          height={99}
+          className="h-12 w-auto object-contain group-data-[collapsible=icon]:h-8"
           loading="eager"
         />
       </motion.div>
 
-      <SidebarMenu className="py-6 px-2 space-y-2">
-        {dashboardLinks.map((link, i) => (
-          <motion.div
-            key={link.label}
-            initial={reduceMotion ? false : { opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.3,
-              delay: reduceMotion ? 0 : 0.05 * i,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+      <SidebarMenu className="gap-1.5 p-3">
+        {dashboardLinks.map((link) => {
+          const Icon = icons[link.label] ?? LayoutDashboard;
+          return (
+            <SidebarMenuItem key={link.label}>
+              <SidebarMenuButton
+                asChild
+                isActive={isActive(link.href)}
+                tooltip={link.label}
+                className="h-11 gap-3 rounded-lg px-3 text-[15px] font-medium group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! hover:bg-accent hover:text-primary data-active:bg-primary data-active:text-white data-active:hover:bg-primary data-active:hover:text-white [&_svg]:size-5"
+              >
                 <HoverNavbar
                   href={link.href}
-                  className="group relative p-6 text-slate-700 hover:text-primary hover:bg-primary font-medium transition-all duration-300 rounded-md hover:shadow-md flex items-center space-x-4 border border-transparent hover:border-primary"
+                  onClick={() => setOpenMobile(false)}
+                  aria-current={isActive(link.href) ? "page" : undefined}
                 >
-                  <div className="text-slate-500 group-hover:text-primary transition-colors duration-300">
-                    {getIcon(link.label)}
-                  </div>
-                  <span className="font-semibold text-lg">{link.label}</span>
+                  <Icon strokeWidth={1.75} />
+                  <span className="group-data-[collapsible=icon]:sr-only">
+                    {link.label}
+                  </span>
                 </HoverNavbar>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          </motion.div>
-        ))}
+          );
+        })}
       </SidebarMenu>
     </Sidebar>
   );

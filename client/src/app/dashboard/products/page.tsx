@@ -23,20 +23,20 @@ export default function ProductsPage() {
 
   if (error) {
     return (
-      <div className="px-6 py-6 space-y-4 w-full">
+      <div className="space-y-6">
         <PageHeader
           title="Products"
           description="Manage your medical equipment inventory"
           addButtonHref="/dashboard/products/add"
           addButtonText="Add Product"
         />
-        <div className="text-red-500 text-center py-8">Error: {error}</div>
+        <div className="py-8 text-center text-destructive">Error: {error}</div>
       </div>
     );
   }
 
   return (
-    <div className="px-6 py-6 space-y-4 w-full">
+    <div className="space-y-6">
       <PageHeader
         title="Products"
         description="Manage your medical equipment inventory"

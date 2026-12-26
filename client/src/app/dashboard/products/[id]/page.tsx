@@ -15,7 +15,7 @@ export default async function ProductDetailPage({
   const product = await getProduct(id);
 
   return (
-    <div>
+    <div className="space-y-6">
       <ProductDetailHeader product={product} />
       <ProductDetailLayout product={product} />
     </div>

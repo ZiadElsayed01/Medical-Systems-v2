@@ -10,20 +10,20 @@ export default function CompaniesPage() {
 
   if (error) {
     return (
-      <div className="px-6 py-6 space-y-4 w-full">
+      <div className="space-y-6">
         <PageHeader
           title="Companies"
           description="Manage your medical equipment suppliers and partners"
           addButtonHref="/dashboard/companies/add"
           addButtonText="Add Company"
         />
-        <div className="text-red-500 text-center py-8">Error: {error}</div>
+        <div className="py-8 text-center text-destructive">Error: {error}</div>
       </div>
     );
   }
 
   return (
-    <div className="px-6 py-6 space-y-4 w-full">
+    <div className="space-y-6">
       <PageHeader
         title="Companies"
         description="Manage your medical equipment suppliers and partners"

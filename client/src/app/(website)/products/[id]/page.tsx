@@ -3,6 +3,7 @@ import {
   ProductDetailLayout,
 } from "@/components/dashboard/products";
 import { ProductCard } from "@/components/shared/product-card";
+import { Rail } from "@/components/shared/rail";
 import SectionHeader from "@/components/shared/section-header";
 import { getProduct, getRelatedProducts } from "@/lib/product-actions";
 
@@ -23,7 +24,7 @@ export default async function WebsiteProductDetailPage({
   ]);
 
   return (
-    <div className="max-w-full mx-4">
+    <Rail className="space-y-6 py-8">
       <ProductDetailHeader
         product={product}
         showActions={false}
@@ -34,7 +35,7 @@ export default async function WebsiteProductDetailPage({
       <ProductDetailLayout product={product} />
 
       {relevant.length > 0 && (
-        <div className="px-0 py-12">
+        <div className="pt-6 md:pt-14">
           <SectionHeader title="Relevant products" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {relevant.map((p) => (
@@ -43,6 +44,6 @@ export default async function WebsiteProductDetailPage({
           </div>
         </div>
       )}
-    </div>
+    </Rail>
   );
 }

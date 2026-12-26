@@ -26,7 +26,7 @@ export default function ContactForm() {
   if (isSubmitted) {
     return (
       <motion.div
-        className="bg-white rounded-md shadow-lg p-8 border border-gray-100 text-center"
+        className="h-fit rounded-xl border bg-white p-6 text-center md:p-8"
         initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{
@@ -38,8 +38,8 @@ export default function ContactForm() {
           <div className="bg-green-100 rounded-full p-4">
             <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Message Sent!</h2>
-          <p className="text-gray-600">
+          <h2 className="text-2xl font-bold text-foreground">Message Sent!</h2>
+          <p className="text-muted-foreground">
             Thank you for contacting us. We&apos;ll get back to you within 24
             hours.
           </p>
@@ -53,7 +53,7 @@ export default function ContactForm() {
 
   return (
     <motion.div
-      className="bg-white rounded-md shadow-lg p-8 border border-gray-100"
+      className="h-fit rounded-xl border bg-white p-6 md:p-8"
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -61,7 +61,7 @@ export default function ContactForm() {
         ease: [0.22, 1, 0.36, 1],
       }}
     >
-      <h2 className="text-2xl font-bold mb-6 bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+      <h2 className="mb-6 text-2xl font-bold">
         Send us a Message
       </h2>
 
@@ -82,7 +82,7 @@ export default function ContactForm() {
           <div>
             <Label
               htmlFor="name"
-              className="block text-sm font-medium text-gray-700 mb-2"
+              className="mb-2 block text-sm font-medium"
             >
               Full Name <span className="text-red-500">*</span>
             </Label>
@@ -100,7 +100,7 @@ export default function ContactForm() {
           <div>
             <Label
               htmlFor="email"
-              className="block text-sm font-medium text-gray-700 mb-2"
+              className="mb-2 block text-sm font-medium"
             >
               Email Address <span className="text-red-500">*</span>
             </Label>
@@ -122,7 +122,7 @@ export default function ContactForm() {
         <div>
           <Label
             htmlFor="phone"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="mb-2 block text-sm font-medium"
           >
             Phone Number
           </Label>
@@ -141,7 +141,7 @@ export default function ContactForm() {
         <div>
           <Label
             htmlFor="subject"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="mb-2 block text-sm font-medium"
           >
             Subject <span className="text-red-500">*</span>
           </Label>
@@ -161,7 +161,7 @@ export default function ContactForm() {
         <div>
           <Label
             htmlFor="message"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="mb-2 block text-sm font-medium"
           >
             Message <span className="text-red-500">*</span>
           </Label>
@@ -182,7 +182,8 @@ export default function ContactForm() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-10 font-semibold py-3 px-6 rounded-md transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-2"
+          size="lg"
+          className="w-full font-semibold"
         >
           {isSubmitting ? (
             <>

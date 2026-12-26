@@ -1,13 +1,23 @@
+import { Cup } from "@/components/shared/cup";
+
 interface SectionHeaderProps {
   title: string;
+  description?: string;
 }
 
-export default function SectionHeader({ title }: SectionHeaderProps) {
+export default function SectionHeader({
+  title,
+  description,
+}: SectionHeaderProps) {
   return (
-    <div className="p-4">
-      <h2 className="text-2xl p-2 md:text-4xl font-bold text-gray-900 capitalize mb-10 border-b-2 border-primary w-fit mx-auto text-center">
+    <div className="mb-8 flex flex-col items-center gap-3 text-center md:mb-10">
+      <h2 className="text-[28px] font-bold leading-tight capitalize md:text-4xl">
         {title}
       </h2>
+      <Cup />
+      {description && (
+        <p className="max-w-2xl text-lg text-muted-foreground">{description}</p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Company } from "@/types";
 import { Edit, Trash2 } from "lucide-react";
 import Image from "next/image";
@@ -35,39 +35,38 @@ export function CompanyCard({ company }: CompanyCardProps) {
   };
 
   return (
-    <Card className="hover:shadow-lg transition-shadow rounded-md border gap-0 flex flex-col p-0">
-      <CardHeader className="p-0">
-        <div className="flex items-center justify-center aspect-square relative p-2">
-          {company.logoUrl && (
-            <Image
-              src={company.logoUrl as string}
-              alt={company.name}
-              width={200}
-              height={200}
-              className="object-contain w-auto h-auto"
-            />
-          )}
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col grow py-4">
-        <div className="flex items-center gap-2 mb-3">
-          <CardTitle className="text-xl font-semibold text-gray-900">
-            {company.name}
-          </CardTitle>
-        </div>
+    <Card className="gap-0 p-0 transition-colors hover:border-primary">
+      <div className="relative aspect-16/10 bg-white">
+        {company.logoUrl && (
+          <Image
+            src={company.logoUrl as string}
+            alt={company.name}
+            fill
+            sizes="(max-width: 768px) 100vw, 25vw"
+            className="object-contain"
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-3 border-t p-4">
+        <h3 className="line-clamp-1 text-xl font-semibold">{company.name}</h3>
 
-        <div className="flex gap-2 mt-auto">
-          <Link href={`/dashboard/companies/${company.id}/edit`}>
-            <Button variant="secondary" size="lg" className="flex-1">
-              <Edit className="h-5 w-5 mr-1" />
+        <div className="mt-auto flex gap-2">
+          <Button asChild variant="outline" className="flex-1">
+            <Link href={`/dashboard/companies/${company.id}/edit`}>
+              <Edit />
               Edit
-            </Button>
-          </Link>
-          <Button variant="destructive" size="lg" onClick={handleDelete}>
-            <Trash2 className="h-5 w-5" />
+            </Link>
+          </Button>
+          <Button
+            variant="destructive"
+            size="icon"
+            aria-label="Delete company"
+            onClick={handleDelete}
+          >
+            <Trash2 />
           </Button>
         </div>
-      </CardContent>
+      </div>
     </Card>
   );
 }

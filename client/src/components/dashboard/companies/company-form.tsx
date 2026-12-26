@@ -148,8 +148,8 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-blue-50/30 p-6">
-      <div className="space-y-4">
+    <div>
+      <div className="space-y-6">
         <FormHeader
           formType="Companies"
           linkRoute="/dashboard/companies"
@@ -161,30 +161,30 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
           }
         />
 
-        <Card className="p-0 shadow-lg bg-white/80 backdrop-blur-sm overflow-hidden">
-          <CardHeader className="bg-gray-100 p-6 border-b rounded-none">
+        <Card className="gap-0 p-0">
+          <CardHeader className="rounded-none border-b bg-muted p-5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-md flex items-center justify-center">
-                <Save className="h-5 w-5 text-blue-600" />
+              <div className="flex size-10 items-center justify-center rounded-lg bg-white text-primary">
+                <Save className="size-5" />
               </div>
               <CardTitle>Company Information</CardTitle>
             </div>
           </CardHeader>
 
-          <CardContent className="px-8">
+          <CardContent className="p-5 md:p-8">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <FieldGroup>
                 <Field>
                   <FieldLabel>
-                    Company Name <span className="text-red-500">*</span>
+                    Company Name <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     {...register("name")}
                     disabled={isLoading}
-                    className={errors.name ? "border-red-500" : ""}
+                    className={errors.name ? "border-destructive" : ""}
                   />
                   {errors.name && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.name.message}
                     </p>
                   )}
@@ -192,15 +192,15 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
 
                 <Field>
                   <FieldLabel>
-                    Description <span className="text-red-500">*</span>
+                    Description <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     {...register("description")}
                     disabled={isLoading}
-                    className={errors.description ? "border-red-500" : ""}
+                    className={errors.description ? "border-destructive" : ""}
                   />
                   {errors.description && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.description.message}
                     </p>
                   )}
@@ -208,13 +208,13 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
 
                 <Field>
                   <FieldLabel>
-                    Company Logo <span className="text-red-500">*</span>
+                    Company Logo <span className="text-destructive">*</span>
                   </FieldLabel>
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Upload */}
                     <FieldLabel
-                      className={`${imagePreview && "border-green-500 bg-green-50"} ${errors.logo ? "border-red-500" : ""} border-2 w-full hover:border-primary transition-colors flex items-center justify-center border-dashed rounded-md p-6 cursor-pointer`}
+                      className={`${imagePreview && "border-green-600 bg-green-50"} ${errors.logo ? "border-destructive" : ""} flex min-h-40 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed p-6 transition-colors hover:border-primary`}
                     >
                       <Input
                         type="file"
@@ -224,7 +224,7 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
                         disabled={isLoading}
                       />
                       <div className="text-center">
-                        <Upload className="mx-auto mb-2" />
+                        <Upload className="mx-auto mb-2 text-primary" />
                         <p>Click to upload</p>
                         {imagePreview && (
                           <p className="text-md text-green-600">
@@ -236,27 +236,32 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
 
                     {/* Preview */}
                     {imagePreview && (
-                      <div className="flex items-center justify-center border rounded-md overflow-hidden">
+                      <div className="flex items-center justify-center overflow-hidden rounded-xl border p-3">
                         <Image
                           src={imagePreview}
                           alt="preview"
                           width={500}
                           height={500}
-                          className="object-contain w-auto h-auto"
+                          className="h-auto max-h-60 w-auto object-contain"
                         />
                       </div>
                     )}
                   </div>
                   {errors.logo && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.logo.message}
                     </p>
                   )}
                 </Field>
               </FieldGroup>
 
-              <div className="flex gap-4 py-6 border-t border-primary">
-                <Button type="submit" disabled={isLoading} className="flex-1">
+              <div className="flex flex-wrap justify-end gap-3 border-t pt-6">
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={isLoading}
+                  className="min-w-32"
+                >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
@@ -264,11 +269,9 @@ export function CompanyForm({ mode, companyPromise }: CompanyFormProps) {
                   )}
                 </Button>
 
-                <Link href="/dashboard/companies" className="flex-1">
-                  <Button variant="destructive" className="w-full">
-                    Cancel
-                  </Button>
-                </Link>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/dashboard/companies">Cancel</Link>
+                </Button>
               </div>
             </form>
           </CardContent>
