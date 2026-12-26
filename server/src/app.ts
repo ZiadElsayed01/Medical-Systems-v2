@@ -1,3 +1,4 @@
+import path from "node:path";
 import express, { Express, Request, Response } from "express";
 import { connectDatabase, getDatabaseStatus } from "./config/database";
 import { env } from "./config/env";
@@ -5,6 +6,7 @@ import { globalErrorHandler, notFoundHandler } from "./middlewares/error.middlew
 import { requestIdMiddleware } from "./middlewares/request-id.middleware";
 import { applySecurityMiddlewares } from "./middlewares/security.middleware";
 import { requestTimeoutMiddleware } from "./middlewares/timeout.middleware";
+import { storageService } from "./services/storage";
 import { sendSuccess } from "./utils/api-response";
 
 export function createApp(): Express {
@@ -19,6 +21,17 @@ export function createApp(): Express {
 
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+
+  // Serve local uploads in development when local storage is active
+  if (!env.isVercel && storageService.providerName === "local") {
+    app.use(
+      "/api/uploads",
+      express.static(path.resolve(env.UPLOAD_DIR), {
+        maxAge: "30d",
+        immutable: true,
+      }),
+    );
+  }
 
   // Ensure DB connection is ready on every request (essential for Vercel serverless)
   app.use(async (_req, _res, next) => {
@@ -38,6 +51,7 @@ export function createApp(): Express {
       {
         status: db.connected ? "ok" : "degraded",
         environment: env.NODE_ENV,
+        storageProvider: storageService.providerName,
         uptimeSeconds: Math.round(process.uptime()),
         database: db,
       },
