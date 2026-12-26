@@ -23,7 +23,7 @@ export function CompanyFilterAside({
       <h2 className="text-xl uppercase font-semibold text-slate-700">
         Filter by company
       </h2>
-      <div className="flex flex-col gap-1 max-h-64 overflow-y-auto pr-1 scroll-smooth">
+      <div className="scrollbar-none flex flex-col gap-1 max-h-72 overflow-y-auto scroll-smooth">
         <Link
           href={buildProductsHref({ company: null, page: 1, q })}
           className={[

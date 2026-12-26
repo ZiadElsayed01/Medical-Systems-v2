@@ -12,7 +12,7 @@ export function ProductsPageLayout({
 }: ProductsPageLayoutProps) {
   return (
     <Rail className="py-10">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17.5rem_1fr]">
         <div>{aside}</div>
         <div className="min-w-0">{children}</div>
       </div>
