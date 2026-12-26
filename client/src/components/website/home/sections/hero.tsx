@@ -82,7 +82,7 @@ export default function Hero({ productsPromise }: HeroProps) {
         <div className="absolute right-1/4 top-1/3 h-64 w-96 rotate-12 rounded-[100%] bg-white/10 blur-2xl" />
         {!reduceMotion && (
           <motion.div
-            className="absolute left-0 top-1/4 h-[520px] w-[520px] rounded-full bg-white/40 blur-3xl"
+            className="absolute left-0 top-1/4 h-130 w-130 rounded-full bg-white/40 blur-3xl"
             animate={{ y: [0, -18, 0], x: [0, 10, 0] }}
             transition={{
               duration: 12,
@@ -106,7 +106,7 @@ export default function Hero({ productsPromise }: HeroProps) {
             }}
           >
             <div className="relative w-full max-w-lg">
-              <div className="relative mx-auto aspect-square max-h-[min(400px,62vh)] w-full sm:max-h-[440px]">
+              <div className="relative mx-auto aspect-square max-h-[min(400px,62vh)] w-full sm:max-h-110">
                 <div className="absolute inset-0" />
                 <div className="relative h-full overflow-hidden">
                   {hasSlides && current ? (

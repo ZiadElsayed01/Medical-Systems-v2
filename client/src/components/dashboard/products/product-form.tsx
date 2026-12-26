@@ -205,7 +205,7 @@ export function ProductForm({
 
                 <Button
                   type="button"
-                  className="min-w-[140px] flex-1"
+                  className="min-w-35 flex-1"
                   disabled={wizard.busy}
                   onClick={() => void wizard.goNext()}
                 >
@@ -227,7 +227,7 @@ export function ProductForm({
                 <Button
                   type="button"
                   variant="destructive"
-                  className="min-w-[120px] flex-1"
+                  className="min-w-30 flex-1"
                   disabled={wizard.busy}
                   onClick={() => void wizard.cancel()}
                 >
