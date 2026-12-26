@@ -1,7 +1,9 @@
 import path from "node:path";
 import express, { Express, Request, Response } from "express";
+import swaggerUi from "swagger-ui-express";
 import { connectDatabase, getDatabaseStatus } from "./config/database";
 import { env } from "./config/env";
+import { openApiSpec } from "./config/swagger";
 import { globalErrorHandler, notFoundHandler } from "./middlewares/error.middleware";
 import { requestIdMiddleware } from "./middlewares/request-id.middleware";
 import { applySecurityMiddlewares } from "./middlewares/security.middleware";
@@ -60,6 +62,12 @@ export function createApp(): Express {
       db.connected ? 200 : 503,
     );
   });
+
+  app.get("/api/docs.json", (_req: Request, res: Response) => {
+    res.json(openApiSpec);
+  });
+
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
   app.use("/api/v1", apiV1Routes);
 
