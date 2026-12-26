@@ -1,5 +1,11 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 import { env } from "./env";
+
+// Workaround for local Windows/ISP DNS resolvers that refuse UDP SRV lookups for mongodb+srv://
+if (!env.isVercel && env.MONGODB_URI.startsWith("mongodb+srv://")) {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -29,8 +35,9 @@ export async function connectDatabase(): Promise<typeof mongoose> {
     cached.promise = mongoose
       .connect(env.MONGODB_URI, {
         maxPoolSize: env.isVercel ? 10 : 20,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 10000,
         socketTimeoutMS: 20000,
+        family: 4,
         bufferCommands: false,
       })
       .then((m) => {
