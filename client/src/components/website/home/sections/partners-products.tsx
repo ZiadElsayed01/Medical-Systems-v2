@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/motion/reveal";
+import { Rail } from "@/components/shared/rail";
 import SectionHeader from "@/components/shared/section-header";
 import { Company } from "@/types";
 import { Suspense } from "react";
@@ -13,12 +14,14 @@ export default async function PartnersProducts({
   companiesPromise,
 }: PartnersProductsProps) {
   return (
-    <Reveal className="py-24 bg-white px-4 md:px-0">
-      <SectionHeader title="Explore Our Partners Products" />
+    <Reveal className="bg-muted py-12 md:py-20">
+      <Rail>
+        <SectionHeader title="Explore Our Partners Products" />
 
-      <Suspense fallback={<CompanyCardSkeleton />}>
-        <CompaniesWebsiteGrid companiesPromise={companiesPromise} />
-      </Suspense>
+        <Suspense fallback={<CompanyCardSkeleton />}>
+          <CompaniesWebsiteGrid companiesPromise={companiesPromise} />
+        </Suspense>
+      </Rail>
     </Reveal>
   );
 }

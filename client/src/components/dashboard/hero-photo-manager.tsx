@@ -113,22 +113,22 @@ export function HeroPhotoManager() {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <div className="p-2 bg-linear-to-r from-blue-100 to-purple-100 rounded-md">
-            <ImageIcon className="h-6 w-6 text-primary" />
+        <CardTitle className="flex items-center gap-3">
+          <div className="grid size-10 place-items-center rounded-lg bg-accent text-primary">
+            <ImageIcon className="size-5" />
           </div>
           Hero Section Management
         </CardTitle>
-        <p className="text-gray-600 mt-2 text-sm md:text-[18px]">
-          Upload and manage hero section media. These images and videos will be
-          displayed as a full-width slider on the website home page.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Upload and manage hero section media. These images and videos appear as a
+          slider beside the headline on the home page. A 4:3 shape fits best.
         </p>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Upload Section */}
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+        <div className="rounded-xl border-2 border-dashed border-input bg-muted p-6 text-center">
           <Input
             ref={fileInputRef}
             type="file"
@@ -137,14 +137,14 @@ export function HeroPhotoManager() {
             className="hidden"
           />
           <div className="space-y-4">
-            <div className="mx-auto w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-              <Upload className="h-6 w-6 text-blue-600" />
+            <div className="mx-auto w-12 h-12 rounded-full bg-white flex items-center justify-center">
+              <Upload className="size-6 text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-medium text-gray-900">
+              <h3 className="text-lg font-medium text-foreground">
                 Upload Hero Media
               </h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 PNG, JPG, GIF up to 20MB | MP4, WebM up to 50MB
               </p>
             </div>
@@ -160,19 +160,19 @@ export function HeroPhotoManager() {
 
         {/* Current Hero Photos */}
         {isLoading ? (
-          <div className="text-center py-8 text-gray-500">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="text-center py-8 text-muted-foreground">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
             <p>Loading hero media...</p>
           </div>
         ) : heroPhotos.length > 0 ? (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">
+            <h3 className="text-lg font-medium text-foreground">
               Current Hero Media
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {heroPhotos.map((photo) => (
                 <div key={photo.id} className="relative group">
-                  <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden">
+                  <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
                     {photo.mediaType === "video" ? (
                       <video
                         src={photo.photoUrl}
@@ -218,8 +218,8 @@ export function HeroPhotoManager() {
             </div>
           </div>
         ) : (
-          <div className="text-center py-8 text-gray-500">
-            <ImageIcon className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+          <div className="text-center py-8 text-muted-foreground">
+            <ImageIcon className="h-12 w-12 mx-auto mb-4 text-input" />
             <p>No hero media uploaded yet</p>
             <p className="text-sm mt-1">
               Upload your first hero image or video to get started

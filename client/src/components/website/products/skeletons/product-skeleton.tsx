@@ -1,79 +1,42 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { Rail } from "@/components/shared/rail";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-export default function ProductSkeleton() {
+export default function ProductSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
-    <div className="p-6 space-y-6">
-      {/* Back Button */}
-      <Skeleton className="h-10 w-32 rounded-md" />
+    <Rail className={cn("space-y-6 py-8", className)}>
+      <Skeleton className="h-10 w-40" />
 
-      {/* Title Section */}
-      <Card className="p-6 space-y-4">
+      <Card className="space-y-3 p-6">
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-5 w-1/2" />
-
-        <div className="flex gap-3">
-          <Skeleton className="h-7 w-24 rounded-md" />
-          <Skeleton className="h-7 w-28 rounded-md" />
-        </div>
+        <Skeleton className="h-7 w-32" />
       </Card>
 
-      {/* Grid Layout */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {/* Product Info */}
-        <div className="col-span-2">
-          <Card className="p-4 space-y-6">
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-6 w-40" />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-24 w-full rounded-md" />
-            </div>
-
-            <div className="space-y-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="space-y-6 p-4 lg:col-span-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="space-y-2">
               <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-32 w-full rounded-md" />
+              <Skeleton className="h-24 w-full" />
             </div>
+          ))}
+        </Card>
 
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-24 w-full rounded-md" />
-            </div>
-
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-24 w-full rounded-md" />
-            </div>
-
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-48 w-full rounded-md" />
-            </div>
-          </Card>
-        </div>
-
-        {/* Images */}
-        <div className="col-span-2 lg:col-span-1">
-          <Card>
-            <CardContent className="p-4 space-y-4">
-              {/* Main Image */}
-              <Skeleton className="aspect-square w-full rounded-md" />
-
-              {/* Thumbnails */}
-              <div className="flex gap-2">
-                <Skeleton className="w-20 h-20 rounded-md" />
-                <Skeleton className="w-20 h-20 rounded-md" />
-                <Skeleton className="w-20 h-20 rounded-md" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="h-fit space-y-4 p-4">
+          <Skeleton className="aspect-square w-full" />
+          <div className="flex gap-2">
+            <Skeleton className="size-20" />
+            <Skeleton className="size-20" />
+            <Skeleton className="size-20" />
+          </div>
+        </Card>
       </div>
-    </div>
+    </Rail>
   );
 }

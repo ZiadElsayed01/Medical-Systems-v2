@@ -73,17 +73,17 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
   return (
     <div>
       <div className="space-y-4">
-        <Card className="p-0 shadow-lg bg-white/80 backdrop-blur-sm overflow-hidden">
-          <CardHeader className="bg-gray-100 rounded-none p-6">
+        <Card className="gap-0 p-0">
+          <CardHeader className="rounded-none border-b bg-muted p-5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-md flex items-center justify-center">
-                <Save className="h-5 w-5 text-blue-600" />
+              <div className="flex size-10 items-center justify-center rounded-lg bg-white text-primary">
+                <Save className="size-5" />
               </div>
               <CardTitle>Contact Information</CardTitle>
             </div>
           </CardHeader>
 
-          <CardContent className="px-8">
+          <CardContent className="p-5 md:p-8">
             <form
               onSubmit={handleSubmit(handleFormSubmit)}
               className="space-y-6"
@@ -91,16 +91,16 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
               <FieldGroup>
                 <Field>
                   <FieldLabel>
-                    Address <span className="text-red-500">*</span>
+                    Address <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     {...register("address")}
                     disabled={isLoading}
-                    className={errors.address ? "border-red-500" : ""}
+                    className={errors.address ? "border-destructive" : ""}
                     placeholder="Enter your organization's address..."
                   />
                   {errors.address && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.address.message}
                     </p>
                   )}
@@ -109,16 +109,16 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel>
-                      Latitude <span className="text-red-500">*</span>
+                      Latitude <span className="text-destructive">*</span>
                     </FieldLabel>
                     <Input
                       {...register("lat")}
                       disabled={isLoading}
-                      className={errors.lat ? "border-red-500" : ""}
+                      className={errors.lat ? "border-destructive" : ""}
                       placeholder="Enter latitude..."
                     />
                     {errors.lat && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p className="text-destructive text-sm mt-1">
                         {errors.lat.message}
                       </p>
                     )}
@@ -126,16 +126,16 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
 
                   <Field>
                     <FieldLabel>
-                      Longitude <span className="text-red-500">*</span>
+                      Longitude <span className="text-destructive">*</span>
                     </FieldLabel>
                     <Input
                       {...register("lan")}
                       disabled={isLoading}
-                      className={errors.lan ? "border-red-500" : ""}
+                      className={errors.lan ? "border-destructive" : ""}
                       placeholder="Enter longitude..."
                     />
                     {errors.lan && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p className="text-destructive text-sm mt-1">
                         {errors.lan.message}
                       </p>
                     )}
@@ -144,17 +144,17 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
 
                 <Field>
                   <FieldLabel>
-                    Email <span className="text-red-500">*</span>
+                    Email <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Input
                     {...register("email")}
                     type="email"
                     disabled={isLoading}
-                    className={errors.email ? "border-red-500" : ""}
+                    className={errors.email ? "border-destructive" : ""}
                     placeholder="Enter email address..."
                   />
                   {errors.email && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.email.message}
                     </p>
                   )}
@@ -163,16 +163,16 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel>
-                      Phone <span className="text-red-500">*</span>
+                      Phone <span className="text-destructive">*</span>
                     </FieldLabel>
                     <Input
                       {...register("phone")}
                       disabled={isLoading}
-                      className={errors.phone ? "border-red-500" : ""}
+                      className={errors.phone ? "border-destructive" : ""}
                       placeholder="Enter phone number..."
                     />
                     {errors.phone && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p className="text-destructive text-sm mt-1">
                         {errors.phone.message}
                       </p>
                     )}
@@ -180,7 +180,7 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
 
                   <Field>
                     <FieldLabel>
-                      Fax <span className="text-red-500">*</span>
+                      Fax <span className="text-destructive">*</span>
                     </FieldLabel>
                     <Input
                       {...register("fax")}
@@ -188,7 +188,7 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
                       placeholder="Enter fax number..."
                     />
                     {errors.fax && (
-                      <p className="text-red-500 text-sm mt-1">
+                      <p className="text-destructive text-sm mt-1">
                         {errors.fax.message}
                       </p>
                     )}
@@ -196,8 +196,13 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
                 </div>
               </FieldGroup>
 
-              <div className="flex gap-4 py-6 border-t border-primary">
-                <Button type="submit" disabled={isLoading} className="flex-1">
+              <div className="flex flex-wrap justify-end gap-3 border-t pt-6">
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={isLoading}
+                  className="min-w-32"
+                >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
@@ -207,8 +212,8 @@ export function ContactForm({ contactPromise }: ContactFormProps) {
 
                 <Button
                   type="button"
-                  variant="destructive"
-                  className="flex-1"
+                  variant="outline"
+                  size="lg"
                   onClick={() => router.push("/dashboard")}
                 >
                   Cancel

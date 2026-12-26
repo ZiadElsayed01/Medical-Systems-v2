@@ -116,8 +116,8 @@ export function ProductForm({
     : "Next";
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-blue-50/30 p-6">
-      <div className="space-y-4">
+    <div>
+      <div className="space-y-6">
         <FormHeader
           formType="Products"
           linkRoute="/dashboard/products"
@@ -129,17 +129,17 @@ export function ProductForm({
           }
         />
 
-        <Card className="overflow-hidden p-0 shadow-lg">
-          <CardHeader className="rounded-none border-b bg-gray-100 p-6">
+        <Card className="gap-0 p-0">
+          <CardHeader className="rounded-none border-b bg-muted p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-100">
-                <Save className="h-5 w-5 text-blue-600" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-primary">
+                <Save className="size-5" />
               </div>
               <div>
-                <CardTitle className="text-lg font-semibold text-slate-800">
+                <CardTitle className="text-lg">
                   Product wizard
                 </CardTitle>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-muted-foreground">
                   Work through each step: basics, specification image, gallery,
                   then brochures.
                 </p>
@@ -147,7 +147,7 @@ export function ProductForm({
             </div>
           </CardHeader>
 
-          <CardContent className="px-8 py-6">
+          <CardContent className="p-5 md:p-8">
             <ProductWizardProgress
               steps={wizard.steps}
               stepIndex={wizard.stepIndex}
@@ -189,11 +189,12 @@ export function ProductForm({
                 )}
               </FieldGroup>
 
-              <div className="flex flex-wrap gap-3 border-t mt-8 border-primary py-6">
+              <div className="mt-8 flex flex-wrap gap-3 border-t pt-6">
                 {wizard.stepIndex > 0 && (
                   <Button
                     type="button"
                     variant="outline"
+                    size="lg"
                     disabled={wizard.busy}
                     onClick={() => wizard.goBack()}
                     className="gap-1"
@@ -205,6 +206,7 @@ export function ProductForm({
 
                 <Button
                   type="button"
+                  size="lg"
                   className="min-w-35 flex-1"
                   disabled={wizard.busy}
                   onClick={() => void wizard.goNext()}
@@ -227,7 +229,8 @@ export function ProductForm({
                 <Button
                   type="button"
                   variant="destructive"
-                  className="min-w-30 flex-1"
+                  size="lg"
+                  className="min-w-30"
                   disabled={wizard.busy}
                   onClick={() => void wizard.cancel()}
                 >

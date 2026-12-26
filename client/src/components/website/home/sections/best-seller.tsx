@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/motion/reveal";
+import { Rail } from "@/components/shared/rail";
 import SectionHeader from "@/components/shared/section-header";
 import { ProductPage } from "@/types";
 import { Suspense } from "react";
@@ -11,12 +12,14 @@ interface BestSellerProps {
 
 export default async function BestSeller({ productsPromise }: BestSellerProps) {
   return (
-    <Reveal className="py-24 bg-primary/5">
-      <SectionHeader title="Medical System's Best Seller Products" />
+    <Reveal className="py-12 md:py-20">
+      <Rail>
+        <SectionHeader title="Medical System's Best Seller Products" />
 
-      <Suspense fallback={<ProductsCarouselSkeleton />}>
-        <ProductsShowcase productsPromise={productsPromise} />
-      </Suspense>
+        <Suspense fallback={<ProductsCarouselSkeleton />}>
+          <ProductsShowcase productsPromise={productsPromise} />
+        </Suspense>
+      </Rail>
     </Reveal>
   );
 }

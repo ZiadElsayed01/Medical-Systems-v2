@@ -9,51 +9,42 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { motion, useReducedMotion } from "motion/react";
-import Autoscroll from "embla-carousel-auto-scroll";
 
 interface ProductsCarouselProps {
   products: Product[];
 }
 
-export function ProductsCarousel({ products }: ProductsCarouselProps) {
-  const reduceMotion = useReducedMotion();
+const arrow =
+  "static size-11 translate-y-0 border bg-white text-primary shadow-none";
 
+export function ProductsCarousel({ products }: ProductsCarouselProps) {
   return (
     <Carousel
-      opts={{
-        loop: true,
-      }}
-      plugins={[Autoscroll(), Autoplay({ delay: 1000 })]}
+      // Steps one card at a time, so it rests on both edges of the rail.
+      opts={{ loop: true, align: "start" }}
+      plugins={[
+        Autoplay({
+          delay: 3500,
+          stopOnMouseEnter: true,
+          stopOnInteraction: false,
+        }),
+      ]}
       className="w-full"
     >
-      <CarouselContent>
-        {products.map((product, i) => (
+      <CarouselContent className="-ml-6">
+        {products.map((product) => (
           <CarouselItem
             key={product.id}
-            className="basis-full md:basis-1/2 lg:basis-1/4"
+            className="pl-6 md:basis-1/2 lg:basis-1/4"
           >
-            {reduceMotion ? (
-              <ProductCard product={product} />
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-24px" }}
-                transition={{
-                  duration: 0.05,
-                  delay: (i % 4) * 0.03,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <ProductCard product={product} />
-              </motion.div>
-            )}
+            <ProductCard product={product} />
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious className="hidden md:flex -left-12" />
-      <CarouselNext className="hidden md:flex -right-12" />
+      <div className="mt-8 flex justify-center gap-3">
+        <CarouselPrevious className={arrow} />
+        <CarouselNext className={arrow} />
+      </div>
     </Carousel>
   );
 }

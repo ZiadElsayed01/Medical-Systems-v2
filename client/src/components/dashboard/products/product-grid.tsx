@@ -97,15 +97,15 @@ export function ProductGrid({
 
   if (!productsData || productsData.data.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">No products found</p>
+      <div className="rounded-xl border border-dashed border-input bg-white py-16 text-center">
+        <p className="text-lg text-muted-foreground">No products found</p>
       </div>
     );
   }
 
   const searchField = (
     <div className="relative max-w-md">
-      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         placeholder="Search by product name…"
@@ -121,7 +121,7 @@ export function ProductGrid({
     return (
       <div className="space-y-4">
         {searchField}
-        <p className="text-center text-gray-500 text-lg py-8">
+        <p className="py-8 text-center text-lg text-muted-foreground">
           No products match &quot;{nameSearch.trim()}&quot;.
         </p>
       </div>

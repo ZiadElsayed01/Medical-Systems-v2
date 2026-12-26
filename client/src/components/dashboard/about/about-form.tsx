@@ -74,17 +74,17 @@ export function AboutForm({ aboutPromise }: AboutFormProps) {
   return (
     <>
       <div className="space-y-4">
-        <Card className="p-0 shadow-lg bg-white/80 backdrop-blur-sm overflow-hidden">
-          <CardHeader className="bg-gray-100 rounded-none p-6">
+        <Card className="gap-0 p-0">
+          <CardHeader className="rounded-none border-b bg-muted p-5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-md flex items-center justify-center">
-                <Save className="h-5 w-5 text-blue-600" />
+              <div className="flex size-10 items-center justify-center rounded-lg bg-white text-primary">
+                <Save className="size-5" />
               </div>
               <CardTitle>About Information</CardTitle>
             </div>
           </CardHeader>
 
-          <CardContent className="px-8">
+          <CardContent className="p-5 md:p-8">
             <form
               onSubmit={handleSubmit(handleFormSubmit)}
               className="space-y-6"
@@ -92,18 +92,18 @@ export function AboutForm({ aboutPromise }: AboutFormProps) {
               <FieldGroup>
                 <Field>
                   <FieldLabel>
-                    Introduction Title <span className="text-red-500">*</span>
+                    Introduction Title <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Textarea
                     {...register("Introduction.title")}
                     disabled={isLoading}
-                    className={`w-full border p-2 rounded ${
-                      errors.Introduction?.title ? "border-red-500" : ""
+                    className={`${
+                      errors.Introduction?.title ? "border-destructive" : ""
                     }`}
                     placeholder="Enter title..."
                   />
                   {errors.Introduction?.title && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.Introduction.title.message}
                     </p>
                   )}
@@ -112,26 +112,31 @@ export function AboutForm({ aboutPromise }: AboutFormProps) {
                 <Field>
                   <FieldLabel>
                     Introduction Description{" "}
-                    <span className="text-red-500">*</span>
+                    <span className="text-destructive">*</span>
                   </FieldLabel>
                   <Textarea
                     {...register("Introduction.description")}
                     disabled={isLoading}
                     className={`min-h-30 ${
-                      errors.Introduction?.description ? "border-red-500" : ""
+                      errors.Introduction?.description ? "border-destructive" : ""
                     }`}
                     placeholder="Enter description..."
                   />
                   {errors.Introduction?.description && (
-                    <p className="text-red-500 text-sm mt-1">
+                    <p className="text-destructive text-sm mt-1">
                       {errors.Introduction.description.message}
                     </p>
                   )}
                 </Field>
               </FieldGroup>
 
-              <div className="flex gap-4 py-6 border-t border-primary">
-                <Button type="submit" disabled={isLoading} className="flex-1">
+              <div className="flex flex-wrap justify-end gap-3 border-t pt-6">
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={isLoading}
+                  className="min-w-32"
+                >
                   {isLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
@@ -141,8 +146,8 @@ export function AboutForm({ aboutPromise }: AboutFormProps) {
 
                 <Button
                   type="button"
-                  variant="destructive"
-                  className="flex-1"
+                  variant="outline"
+                  size="lg"
                   onClick={() => router.push("/dashboard")}
                 >
                   Cancel

@@ -33,31 +33,31 @@ export function BasicInformationSection({
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center">
-          <Package className="h-4 w-4 text-blue-600" />
+        <div className="flex size-8 items-center justify-center rounded-lg bg-accent">
+          <Package className="size-4 text-primary" />
         </div>
-        <h3 className="text-lg font-semibold text-slate-800">
+        <h3 className="text-lg font-semibold">
           Basic Information
         </h3>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Field>
-          <label className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <label className="text-sm font-semibold">
             Product Name *
           </label>
           <Input
             {...register("name")}
             placeholder="Enter product name"
-            className={`rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 ${
-              errors.name ? "border-red-500" : ""
+            className={`${
+              errors.name ? "border-destructive" : ""
             }`}
           />
           {errors.name && <FieldError>{errors.name.message}</FieldError>}
         </Field>
 
         <Field>
-          <label className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <label className="text-sm font-semibold">
             Company *
           </label>
           <Select
@@ -67,8 +67,8 @@ export function BasicInformationSection({
             }}
           >
             <SelectTrigger
-              className={`rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 ${
-                errors.companyId ? "border-red-500" : ""
+              className={`${
+                errors.companyId ? "border-destructive" : ""
               }`}
             >
               <SelectValue placeholder="Select company" />
@@ -88,31 +88,31 @@ export function BasicInformationSection({
       </div>
 
       <Field>
-        <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+        <FieldLabel className="text-sm font-semibold">
           Best Seller
         </FieldLabel>
         <label className="flex items-center gap-3">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
+            className="size-4 rounded border-input accent-primary"
             {...register("isBestSeller")}
           />
-          <span className="text-sm text-slate-700">
+          <span className="text-sm">
             Check to mark this product as a best seller.
           </span>
         </label>
       </Field>
 
       <div className="space-y-2">
-        <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+        <FieldLabel className="text-sm font-semibold">
           Quick Overview
         </FieldLabel>
         <Textarea
           {...register("quickOverview")}
           placeholder="Enter a quick overview of the product..."
           rows={3}
-          className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-            errors.quickOverview ? "border-red-500" : ""
+          className={`w-full resize-none ${
+            errors.quickOverview ? "border-destructive" : ""
           }`}
         />
         {errors.quickOverview && (
@@ -121,15 +121,15 @@ export function BasicInformationSection({
       </div>
 
       <div className="space-y-2">
-        <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+        <FieldLabel className="text-sm font-semibold">
           Description
         </FieldLabel>
         <Textarea
           {...register("description")}
           placeholder="Enter detailed product description..."
           rows={4}
-          className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-            errors.description ? "border-red-500" : ""
+          className={`w-full resize-none ${
+            errors.description ? "border-destructive" : ""
           }`}
         />
         {errors.description && (
@@ -139,15 +139,15 @@ export function BasicInformationSection({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <FieldLabel className="text-sm font-semibold">
             Features
           </FieldLabel>
           <Textarea
             {...register("features")}
             placeholder="List product features..."
             rows={4}
-            className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-              errors.features ? "border-red-500" : ""
+            className={`w-full resize-none ${
+              errors.features ? "border-destructive" : ""
             }`}
           />
           {errors.features && (
@@ -156,15 +156,15 @@ export function BasicInformationSection({
         </div>
 
         <div className="space-y-2">
-          <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <FieldLabel className="text-sm font-semibold">
             Applications
           </FieldLabel>
           <Textarea
             {...register("applications")}
             placeholder="List product applications..."
             rows={4}
-            className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-              errors.applications ? "border-red-500" : ""
+            className={`w-full resize-none ${
+              errors.applications ? "border-destructive" : ""
             }`}
           />
           {errors.applications && (
@@ -175,15 +175,15 @@ export function BasicInformationSection({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <FieldLabel className="text-sm font-semibold">
             Equipment Components
           </FieldLabel>
           <Textarea
             {...register("equipmentComponents")}
             placeholder="List equipment components..."
             rows={4}
-            className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-              errors.equipmentComponents ? "border-red-500" : ""
+            className={`w-full resize-none ${
+              errors.equipmentComponents ? "border-destructive" : ""
             }`}
           />
           {errors.equipmentComponents && (
@@ -192,15 +192,15 @@ export function BasicInformationSection({
         </div>
 
         <div className="space-y-2">
-          <FieldLabel className="text-sm font-medium text-slate-700 uppercase tracking-wide">
+          <FieldLabel className="text-sm font-semibold">
             Options
           </FieldLabel>
           <Textarea
             {...register("options")}
             placeholder="List available options..."
             rows={4}
-            className={`w-full rounded-md border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 resize-none ${
-              errors.options ? "border-red-500" : ""
+            className={`w-full resize-none ${
+              errors.options ? "border-destructive" : ""
             }`}
           />
           {errors.options && <FieldError>{errors.options.message}</FieldError>}

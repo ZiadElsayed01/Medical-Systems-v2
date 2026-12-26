@@ -1,5 +1,6 @@
-import { Mail, MapPin, Phone, Printer } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Contact } from "@/types";
+import { Mail, MapPin, Phone, Printer } from "lucide-react";
 
 interface ContactInfoProps {
   contactInfoPromise: Promise<Contact[]>;
@@ -10,70 +11,36 @@ export default async function ContactInfo({
 }: ContactInfoProps) {
   const contactInfo = await contactInfoPromise;
   const info = contactInfo[0];
+  const rows = info
+    ? [
+        { Icon: Phone, label: "Phone", value: info.phone },
+        { Icon: Printer, label: "Fax", value: info.fax },
+        { Icon: Mail, label: "Email", value: info.email },
+        { Icon: MapPin, label: "Address", value: info.address },
+      ]
+    : [];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold text-gray-900 mb-6">
-          Contact Information
-        </h2>
-        <p className="text-gray-600 mb-8">
-          Reach out to us through any of the following channels. Our team is
-          ready to assist you with your medical equipment needs.
-        </p>
+    <div>
+      <h2 className="text-2xl font-bold md:text-3xl">Contact Information</h2>
+      <p className="mt-3 text-muted-foreground">
+        Reach out to us through any of the following channels. Our team is ready
+        to assist you with your medical equipment needs.
+      </p>
+
+      <div className="mt-6 space-y-4">
+        {rows.map(({ Icon, label, value }) => (
+          <Card key={label} className="flex-row items-start gap-4 p-5">
+            <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+              <Icon className="size-6" strokeWidth={1.75} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-semibold">{label}</h3>
+              <p className="break-words text-muted-foreground">{value}</p>
+            </div>
+          </Card>
+        ))}
       </div>
-
-      {info && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-md shadow-lg p-6 border border-gray-100">
-            <div className="flex items-start space-x-4">
-              <div className="bg-blue-100 rounded-md p-3">
-                <Phone className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Phone</h3>
-                <p className="text-gray-600">{info.phone}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-md shadow-lg p-6 border border-gray-100">
-            <div className="flex items-start space-x-4">
-              <div className="bg-blue-100 rounded-md p-3">
-                <Printer className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Fax</h3>
-                <p className="text-gray-600">{info.fax}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-md shadow-lg p-6 border border-gray-100">
-            <div className="flex items-start space-x-4">
-              <div className="bg-blue-100 rounded-md p-3">
-                <Mail className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
-                <p className="text-gray-600">{info.email}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-md shadow-lg p-6 border border-gray-100">
-            <div className="flex items-start space-x-4">
-              <div className="bg-blue-100 rounded-md p-3">
-                <MapPin className="w-6 h-6 text-blue-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Address</h3>
-                <p className="text-gray-600">{info.address}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

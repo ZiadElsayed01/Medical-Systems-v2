@@ -77,7 +77,7 @@ export function ProductPagePagination({
             variant={page === currentPage ? "default" : "outline"}
             size="sm"
             onClick={() => handlePageClick(page)}
-            className="min-w-10"
+            className="min-w-9"
           >
             {page}
           </Button>

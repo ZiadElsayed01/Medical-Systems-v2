@@ -18,16 +18,16 @@ export function ProductWizardStepProductImages({
 }: ProductWizardStepProductImagesProps) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-green-100">
-            <Images className="h-4 w-4 text-green-600" />
+          <div className="flex size-8 items-center justify-center rounded-lg bg-accent">
+            <Images className="size-4 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-slate-800">
+            <h3 className="text-lg font-semibold">
               Product Images
             </h3>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               Manage product images ({productImages.length} images)
             </p>
           </div>

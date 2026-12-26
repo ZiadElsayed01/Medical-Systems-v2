@@ -21,7 +21,7 @@ export function ProductWizardProgress({
 }: ProductWizardProgressProps) {
   return (
     <div className={cn("w-full", className)}>
-      <div className="text-sm font-medium text-slate-600 mb-3">
+      <div className="text-sm font-medium text-muted-foreground mb-3">
         Step {stepIndex + 1} of {steps.length}
       </div>
       <ol className="flex flex-wrap gap-2">
@@ -32,14 +32,14 @@ export function ProductWizardProgress({
             <li
               key={id}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
                 done &&
-                  "border-green-300 bg-green-50 text-green-800",
+                  "border-primary/30 bg-accent text-primary",
                 active &&
-                  "border-primary bg-primary/10 text-primary",
+                  "border-primary bg-primary text-white",
                 !done &&
                   !active &&
-                  "border-slate-200 bg-white text-slate-500",
+                  "bg-white text-muted-foreground",
               )}
             >
               {STEP_LABELS[id]}

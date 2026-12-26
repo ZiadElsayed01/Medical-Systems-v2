@@ -14,13 +14,13 @@ interface ProductInfoCardProps {
 export function ProductInfoCard({ product }: ProductInfoCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   return (
-    <Card className="rounded-md gap-0 p-0 shadow-lg border-primary overflow-hidden bg-white h-full">
-      <CardHeader className="p-4 bg-gray-100 rounded-none">
+    <Card className="h-full gap-0 p-0">
+      <CardHeader className="rounded-none border-b bg-muted p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-100">
-            <Save className="h-5 w-5 text-blue-600" />
+          <div className="flex size-10 items-center justify-center rounded-lg bg-white text-primary">
+            <Save className="size-5" />
           </div>
-          <CardTitle className="text-lg font-semibold text-slate-800">
+          <CardTitle className="text-lg">
             Product Information
           </CardTitle>
         </div>
@@ -28,14 +28,14 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
       <CardContent className="p-4 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Company
             </label>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-blue-100 rounded-md flex items-center justify-center">
-                <Package className="h-4 w-4 text-blue-600" />
+              <div className="flex size-8 items-center justify-center rounded-lg bg-accent">
+                <Package className="size-4 text-primary" />
               </div>
-              <p className="text-lg font-semibold text-slate-800">
+              <p className="text-lg font-semibold">
                 {product.companyName}
               </p>
             </div>
@@ -43,22 +43,22 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+          <label className="text-sm font-semibold text-muted-foreground">
             Quick Overview
           </label>
-          <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-            <p className="text-slate-700 leading-relaxed">
+          <div className="rounded-lg border bg-muted p-4">
+            <p className="text-foreground leading-relaxed">
               {product.quickOverview}
             </p>
           </div>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+          <label className="text-sm font-semibold text-muted-foreground">
             Description
           </label>
-          <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-            <p className="text-slate-700 leading-relaxed">
+          <div className="rounded-lg border bg-muted p-4">
+            <p className="text-foreground leading-relaxed">
               {product.description}
             </p>
           </div>
@@ -66,11 +66,11 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.features && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Features
             </label>
-            <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+            <div className="rounded-lg border bg-muted p-4">
+              <p className="text-foreground leading-relaxed whitespace-pre-line">
                 {product.features}
               </p>
             </div>
@@ -79,11 +79,11 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.equipmentComponents && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Equipment Components
             </label>
-            <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+            <div className="rounded-lg border bg-muted p-4">
+              <p className="text-foreground leading-relaxed whitespace-pre-line">
                 {product.equipmentComponents}
               </p>
             </div>
@@ -92,11 +92,11 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.options && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Options
             </label>
-            <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+            <div className="rounded-lg border bg-muted p-4">
+              <p className="text-foreground leading-relaxed whitespace-pre-line">
                 {product.options}
               </p>
             </div>
@@ -105,11 +105,11 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.applications && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Applications
             </label>
-            <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+            <div className="rounded-lg border bg-muted p-4">
+              <p className="text-foreground leading-relaxed whitespace-pre-line">
                 {product.applications}
               </p>
             </div>
@@ -118,11 +118,11 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.specificationImageUrl && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               Specification
             </label>
             <div
-              className="relative w-full aspect-video bg-slate-50 rounded-md p-4 cursor-pointer group hover:bg-slate-100 transition-colors"
+              className="group relative aspect-video w-full cursor-pointer rounded-lg border bg-muted p-4 transition-colors hover:border-primary"
               onClick={() => setIsModalOpen(true)}
             >
               <Image
@@ -141,10 +141,10 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
 
         {product.productFiles && product.productFiles.length > 0 && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+            <label className="text-sm font-semibold text-muted-foreground">
               PDF Files
             </label>
-            <div className="bg-slate-50 rounded-md p-4 border border-slate-200/50">
+            <div className="rounded-lg border bg-muted p-4">
               <ul className="space-y-2">
                 {product.productFiles.map((f) => {
                   return (
@@ -152,7 +152,7 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
                       key={f.id}
                       className="flex items-center justify-between"
                     >
-                      <span className="text-sm text-slate-700 line-clamp-1">
+                      <span className="text-sm text-foreground line-clamp-1">
                         {f.name}
                       </span>
                       {f.fileUrl ? (
@@ -165,7 +165,7 @@ export function ProductInfoCard({ product }: ProductInfoCardProps) {
                           Preview
                         </a>
                       ) : (
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                           (unavailable)
                         </span>
                       )}
